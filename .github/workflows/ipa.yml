@@ -1,0 +1,113 @@
+name: IPA
+
+# Builds an unsigned .ipa that can be signed locally with Sideloadly, AltStore
+# or Xcode. Signing inside CI requires an Apple Developer certificate and
+# provisioning profile; see BUILD.md before enabling it.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unsigned-ipa:
+    name: Unsigned IPA
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    env:
+      SCHEME: ScriptableX
+      PROJECT: ScriptableX.xcodeproj
+      DERIVED_DATA: build/DerivedData
+      ARCHIVE: build/ScriptableX.xcarchive
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          python3 --version
+          node --version
+
+      - name: Generate and validate project
+        run: |
+          set -euo pipefail
+          python3 Tools/generate_xcodeproj.py
+          python3 Tools/validate_project.py
+          node Tools/swift_syntax_check.mjs
+
+      - name: Resolve Swift packages
+        run: |
+          set -euo pipefail
+          xcodebuild -resolvePackageDependencies \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -derivedDataPath "$DERIVED_DATA"
+
+      - name: Archive (unsigned)
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE" \
+            -derivedDataPath "$DERIVED_DATA" \
+            -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            DEVELOPMENT_TEAM="" \
+            | tee build/archive.log
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          APP="$ARCHIVE/Products/Applications/ScriptableX.app"
+          if [ ! -d "$APP" ]; then
+            echo "::error::Archive does not contain ScriptableX.app"
+            ls -R "$ARCHIVE/Products" || true
+            exit 1
+          fi
+          # Verify the widget extension and the JavaScript prelude are embedded.
+          test -d "$APP/PlugIns/ScriptWidgetExtension.appex" \
+            || { echo "::error::Widget extension missing from the app"; exit 1; }
+          test -f "$APP/prelude.js" \
+            || { echo "::error::prelude.js missing from the app bundle"; exit 1; }
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R "$APP" build/Payload/
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          NAME="ScriptableX-${VERSION}-${BUILD}-unsigned.ipa"
+          (cd build && /usr/bin/zip -qry "$NAME" Payload)
+          echo "IPA=$NAME" >> "$GITHUB_ENV"
+          ls -lh "build/$NAME"
+          shasum -a 256 "build/$NAME" | tee build/ipa.sha256
+
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScriptableX-unsigned-ipa
+          if-no-files-found: error
+          path: |
+            build/*.ipa
+            build/ipa.sha256
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipa-logs
+          if-no-files-found: ignore
+          path: build/*.log

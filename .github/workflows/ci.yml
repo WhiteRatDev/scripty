@@ -121,6 +121,7 @@ jobs:
           tail -n 60 "$LOG"
 
       - name: Build for iOS Simulator
+        id: build
         run: |
           set -euo pipefail
           mkdir -p build
@@ -135,7 +136,28 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" | tee build/build.log
 
+      - name: Report build failure
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          LOG=build/build.log
+          if [ ! -f "$LOG" ]; then
+            echo "::error::Build failed and produced no log."
+            exit 1
+          fi
+          # Raw logs are not downloadable without authentication, so publish
+          # compiler diagnostics as annotations.
+          ERRORS=$(grep -E '[[:space:]](error|fatal error): ' "$LOG" | head -n 40 || true)
+          if [ -n "$ERRORS" ]; then
+            printf '%s\n' "$ERRORS" | sed 's/^/::error::/'
+          else
+            echo "::error title=Build failed::No compiler error lines were found."
+            tail -n 30 "$LOG" | sed 's/^/::error::/'
+          fi
+          echo "----- last 40 lines of $LOG -----"
+          tail -n 40 "$LOG"
+
       - name: Run unit tests
+        id: test
         run: |
           set -euo pipefail
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c '
@@ -161,6 +183,19 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" | tee build/test.log
+
+      - name: Report test failure
+        if: failure() && steps.test.outcome == 'failure'
+        run: |
+          LOG=build/test.log
+          if [ ! -f "$LOG" ]; then
+            echo "::error::Tests failed and produced no log."
+            exit 1
+          fi
+          grep -E '[[:space:]](error|fatal error): |Test Case .* failed|\*\* TEST' "$LOG" \
+            | head -n 40 | sed 's/^/::error::/' || true
+          echo "----- last 40 lines of $LOG -----"
+          tail -n 40 "$LOG"
 
       - name: Upload logs
         if: always()

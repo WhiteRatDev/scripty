@@ -302,7 +302,39 @@ Before release:
 
 ---
 
-## 7. Troubleshooting
+## 7. Installing on a device without a Mac
+
+The `IPA` workflow (`.github/workflows/ipa.yml`) builds an **unsigned** IPA on
+GitHub's macOS runners. Run it manually from the Actions tab, or push a tag:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+It uploads `ScriptableX-<version>-<build>-unsigned.ipa` plus a SHA-256 file.
+Install it with Sideloadly or AltStore on Windows or macOS:
+
+1. Download and unzip the artifact.
+2. Connect the iPhone and let the tool detect it.
+3. Drop the `.ipa` in, sign in with a free Apple ID, start.
+4. Trust the developer certificate in Settings → General → VPN & Device
+   Management.
+
+Free Apple ID signing limits the install to **7 days** and three apps, and the
+app must be re-signed to keep working. It also does **not** grant the App Groups
+capability, so the widget extension cannot read the shared script container.
+The app itself works; the widget shows its empty state. Widgets require a paid
+Apple Developer account with the App Group enabled for both bundle identifiers.
+
+Unsigned builds also cannot use push, HealthKit or other entitlement-backed
+features. Do not attach a personal Apple ID to CI secrets unless you accept that
+risk; a paid team certificate and provisioning profile can be added as
+repository secrets later.
+
+---
+
+## 8. Troubleshooting
 
 ### “prelude.js is missing from the application bundle”
 
@@ -348,7 +380,7 @@ regeneration will remove them.
 
 ---
 
-## 8. Windows notes
+## 9. Windows notes
 
 Windows can run the generator, validator and Node checks. It cannot run
 `xcodebuild`, the simulator, or the XCTest suite. WSL does not change this: the
