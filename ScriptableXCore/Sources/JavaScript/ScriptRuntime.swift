@@ -94,13 +94,13 @@ public final class ScriptRuntime {
             "mode": environment.mode.rawValue,
             "args": [
                 "queryParameters": environment.arguments.queryParameters,
-                "text": environment.arguments.text ?? NSNull(),
-                "shortcutName": environment.arguments.shortcutName ?? NSNull(),
-            ],
+                "text": (environment.arguments.text as Any?) ?? NSNull(),
+                "shortcutName": (environment.arguments.shortcutName as Any?) ?? NSNull(),
+            ] as [String: Any],
         ]
         if let data = try? JSONSerialization.data(withJSONObject: metadata),
            let json = String(data: data, encoding: .utf8) {
-            context.setObject(json, forKeyedSubscript: "__sxScriptJSON")
+            context.setObject(json, forKeyedSubscript: "__sxScriptJSON" as NSString)
         }
 
         // The bridge target object must exist before the prelude captures it.

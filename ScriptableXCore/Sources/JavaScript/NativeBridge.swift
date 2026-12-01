@@ -92,7 +92,7 @@ final class NativeBridge {
 
         let async: @convention(block) (String, String) -> JSValue = { [weak self] method, payload in
             guard let self else {
-                return JSValue(undefinedIn: context)
+                return JSValue(undefinedIn: self.context)
             }
             return self.handleAsync(method: method, payload: payload)
         }
@@ -177,7 +177,7 @@ final class NativeBridge {
     private func handleAsync(method: String, payload: String) -> JSValue {
         var resolveValue: JSValue?
         var rejectValue: JSValue?
-        guard let promise = JSValue(newPromiseIn: context, executor: { resolve, reject in
+        guard let promise = JSValue(newPromiseIn: context, fromExecutor: { resolve, reject in
             resolveValue = resolve
             rejectValue = reject
         }) else {

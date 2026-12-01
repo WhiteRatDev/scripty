@@ -40,19 +40,22 @@ struct ScriptsView: View {
         return sorted(searched)
     }
 
-    private var sections: [(title: String, scripts: [Script])] {
+    private var sections: [ScriptSection] {
         if filter != .all || !searchText.isEmpty {
-            return [(filter == .recent ? "Recent" : "Results", visibleScripts)]
+            return [ScriptSection(
+                title: filter == .recent ? "Recent" : "Results",
+                scripts: visibleScripts
+            )]
         }
         let grouped = Dictionary(grouping: visibleScripts) { $0.folder }
-        var result: [(String, [Script])] = []
+        var result: [ScriptSection] = []
         if let root = grouped[""], !root.isEmpty {
-            result.append(("Scripts", root))
+            result.append(ScriptSection(title: "Scripts", scripts: root))
         }
         for folder in grouped.keys.sorted() where folder != "" {
-            result.append((folder, grouped[folder] ?? []))
+            result.append(ScriptSection(title: folder, scripts: grouped[folder] ?? []))
         }
-        return result.filter { !$0.1.isEmpty }
+        return result.filter { !$0.scripts.isEmpty }
     }
 
     var body: some View {
@@ -288,6 +291,14 @@ struct ScriptsView: View {
 struct ShareItem: Identifiable {
     let id = UUID()
     let url: URL
+}
+
+/// One titled group of scripts in the list. A struct is used instead of a
+/// tuple because Swift key paths cannot address tuple elements.
+struct ScriptSection: Identifiable {
+    var id: String { title }
+    let title: String
+    let scripts: [Script]
 }
 
 struct ScriptRow: View {
