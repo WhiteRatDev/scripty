@@ -90,6 +90,29 @@ def strip_comments(text: str) -> str:
     return "".join(out)
 
 
+def check_unquoted_tokens(text: str) -> None:
+    """Reject unquoted values that Xcode's plist parser cannot read.
+
+    Xcode opens ``project.pbxproj`` with an old-style plist parser whose
+    unquoted alphabet is limited. A value such as ``gnu++20`` written without
+    quotes makes the whole project unreadable with "Unable to read project".
+    """
+    allowed = re.compile(r"^[A-Za-z0-9_$/:.\-]+$")
+    body = strip_comments(text)
+    for number, line in enumerate(body.splitlines(), start=1):
+        match = re.match(r"^\s*([A-Za-z0-9_]+)\s*=\s*(.*?)\s*;$", line)
+        if not match:
+            continue
+        value = match.group(2)
+        if not value or value[0] in '"{(':
+            continue
+        if not allowed.match(value):
+            fail(
+                f"project.pbxproj line {number}: {match.group(1)} is unquoted "
+                f"but contains characters Xcode rejects: {value!r}"
+            )
+
+
 def match_brace(text: str, start: int) -> int:
     """Return the index of the brace matching text[start] (which is '{')."""
     depth = 0
@@ -172,6 +195,7 @@ def main() -> int:
         return report()
 
     text = read(PBXPROJ)
+    check_unquoted_tokens(text)
     objects = parse_objects(text)
 
     file_refs = {i: o for i, o in objects.items() if o["isa"] == "PBXFileReference"}

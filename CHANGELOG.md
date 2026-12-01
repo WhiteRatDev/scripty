@@ -110,6 +110,20 @@ Actions after the repository is pushed.**
 - README, architecture, API reference, build guide, roadmap, limitations and
   MIT license.
 
+### Fixed
+
+- **Unreadable project file.** The generator wrote
+  `CLANG_CXX_LANGUAGE_STANDARD = gnu++20;` without quotes. Xcode's old-style
+  plist parser rejects `+` in unquoted tokens and reported the whole project as
+  damaged (`Unable to read project`). All build-setting values are now quoted
+  unless they use a strict unquoted alphabet, and the validator fails on any
+  unquoted token Xcode cannot read.
+- **Widget bundle registration.** The extension now uses a custom `@main`
+  launcher that calls `main()` on an availability-gated iOS 17 bundle or on the
+  iOS 16 bundle, instead of a result-builder workaround.
+- **Package resolution.** A pinned `Package.resolved` is committed so CI
+  resolves the exact Runestone, TreeSitterLanguages and tree-sitter revisions.
+
 ### Known issues and deviations
 
 - **Per-widget script selection requires iOS 17 or later.** On iOS 16 the

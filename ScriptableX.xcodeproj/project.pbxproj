@@ -146,7 +146,6 @@
 		5F725E18BFF381939A5ECEC2 /* generate_xcodeproj.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = Tools/generate_xcodeproj.py; sourceTree = "<group>"; };
 		F85080DB7F2AD90267CCB54E /* prelude.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Shared/prelude.js; sourceTree = "<group>"; };
 		136D03A936A4487EDE49529F /* swift_syntax_check.mjs */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Tools/swift_syntax_check.mjs; sourceTree = "<group>"; };
-		42817C2BA8F414215751A83A /* validate_project.cpython-313.pyc */ = {isa = PBXFileReference; lastKnownFileType = text; path = Tools/__pycache__/validate_project.cpython-313.pyc; sourceTree = "<group>"; };
 		B9AAFA1AB6071F7EA53E0AF1 /* validate_project.py */ = {isa = PBXFileReference; lastKnownFileType = text.script.python; path = Tools/validate_project.py; sourceTree = "<group>"; };
 		3FF0993901CF0E0DA6D9382A /* ScriptableXCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = ScriptableXCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		CFB0ADB95CB4A5E8F00FCDFA /* ScriptableX.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ScriptableX.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -400,20 +399,11 @@
 		39004E4C6C754AC7E22E582A /* Tools */ = {
 			isa = PBXGroup;
 			children = (
-				117EFB4EE8E82710551ED7B5 /* __pycache__ */,
 				5F725E18BFF381939A5ECEC2 /* generate_xcodeproj.py */,
 				136D03A936A4487EDE49529F /* swift_syntax_check.mjs */,
 				B9AAFA1AB6071F7EA53E0AF1 /* validate_project.py */,
 			);
 			name = Tools;
-			sourceTree = "<group>";
-		};
-		117EFB4EE8E82710551ED7B5 /* __pycache__ */ = {
-			isa = PBXGroup;
-			children = (
-				42817C2BA8F414215751A83A /* validate_project.cpython-313.pyc */,
-			);
-			name = __pycache__;
 			sourceTree = "<group>";
 		};
 		FB6DAE2CDD05DF0A305E4001 /* WidgetExtension */ = {
@@ -636,7 +626,7 @@
 			name = ScriptableXCore;
 			productName = ScriptableXCore;
 			productReference = 3FF0993901CF0E0DA6D9382A /* ScriptableXCore.framework */;
-			productType = com.apple.product-type.framework;
+			productType = "com.apple.product-type.framework";
 		};
 		1E773797E6EF9E14F808A52B /* ScriptableX */ = {
 			isa = PBXNativeTarget;
@@ -660,7 +650,7 @@
 			);
 			productName = ScriptableX;
 			productReference = CFB0ADB95CB4A5E8F00FCDFA /* ScriptableX.app */;
-			productType = com.apple.product-type.application;
+			productType = "com.apple.product-type.application";
 		};
 		F3CEE979844FF7D0F3DDFC23 /* ScriptWidgetExtension */ = {
 			isa = PBXNativeTarget;
@@ -678,7 +668,7 @@
 			name = ScriptWidgetExtension;
 			productName = ScriptWidgetExtension;
 			productReference = C15FFD401C28C00CBBD2240B /* ScriptWidgetExtension.appex */;
-			productType = com.apple.product-type.app-extension;
+			productType = "com.apple.product-type.app-extension";
 		};
 		07C96136EFB2E15A48964627 /* ScriptableXCoreTests */ = {
 			isa = PBXNativeTarget;
@@ -697,7 +687,7 @@
 			name = ScriptableXCoreTests;
 			productName = ScriptableXCoreTests;
 			productReference = 32EE63DBD51E7FF5C310C628 /* ScriptableXCoreTests.xctest */;
-			productType = com.apple.product-type.bundle.unit-test;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -826,7 +816,7 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = gnu++20;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
@@ -858,7 +848,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
-				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
 		};
@@ -878,7 +868,7 @@
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf-with-dsym;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -887,7 +877,7 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = -O;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -911,7 +901,7 @@
 			baseConfigurationReference = 8AE271694A270BDEBBE910B0 /* App.xcconfig */;
 			buildSettings = {
 				INFOPLIST_KEY_CFBundleDisplayName = "Scriptable X";
-				INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.developer-tools;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 			};
 			name = Debug;
 		};
@@ -920,7 +910,7 @@
 			baseConfigurationReference = 8AE271694A270BDEBBE910B0 /* App.xcconfig */;
 			buildSettings = {
 				INFOPLIST_KEY_CFBundleDisplayName = "Scriptable X";
-				INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.developer-tools;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
 			};
 			name = Release;
 		};

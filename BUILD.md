@@ -248,6 +248,10 @@ Signing is disabled in CI. Build and test logs are attached to the workflow run.
 
 Start with the first error, not the last. Likely areas:
 
+- **Unreadable project.** If `xcodebuild` reports `Unable to read project`,
+  check `project.pbxproj` for unquoted values. Xcode's plist parser only
+  accepts a limited unquoted alphabet; a value such as `gnu++20` must be
+  quoted. `python3 Tools/validate_project.py` now fails on this class of bug.
 - **WidgetBundle availability.** The extension uses a custom `@main` launcher
   that calls `main()` on an availability-gated iOS 17 `WidgetBundle` or on the
   iOS 16 bundle. If the compiler rejects it, check the

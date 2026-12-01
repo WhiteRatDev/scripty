@@ -149,10 +149,16 @@ def uid(*parts: str) -> str:
     return hashlib.md5("|".join(parts).encode("utf-8")).hexdigest()[:24].upper()
 
 
+# Characters Xcode's old-style plist parser accepts in an unquoted token.
+# Anything else (for example the `+` in `gnu++20`) must be quoted or the
+# project is reported as damaged and cannot be opened.
+UNQUOTED_OK = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_./]*")
+
+
 def q(value: str) -> str:
     if value == "":
         return '""'
-    if re.fullmatch(r"[A-Za-z0-9_./$*@+\-]+", value) and not value.startswith("//"):
+    if UNQUOTED_OK.fullmatch(value) and not value.startswith("//"):
         return value
     return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -200,8 +206,14 @@ def project_files() -> list[str]:
         base = ROOT / folder
         if base.exists():
             for path in sorted(base.rglob("*")):
-                if path.is_file() and path.name != ".DS_Store":
-                    files.add(path.relative_to(ROOT).as_posix())
+                if not path.is_file() or path.name == ".DS_Store":
+                    continue
+                relative = path.relative_to(ROOT)
+                if any(part in SKIP_DIR_NAMES for part in relative.parts):
+                    continue
+                if path.suffix in {".pyc", ".pyo"}:
+                    continue
+                files.add(relative.as_posix())
     return sorted(files)
 
 
