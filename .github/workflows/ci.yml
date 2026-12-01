@@ -53,6 +53,15 @@ jobs:
           fi
           cat "$RESOLVED"
 
+      - name: Inspect project graph
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          ls -la
+          ls -la "$PROJECT"
+          ls -la "$PROJECT/project.xcworkspace"
+          xcodebuild -list -project "$PROJECT" 2>&1 | tee build/list.log || true
+
       - name: Resolve Swift packages
         id: resolve
         run: |
@@ -62,18 +71,26 @@ jobs:
           : > "$LOG"
           for attempt in 1 2 3; do
             echo "::group::Resolve attempt $attempt"
-            if xcodebuild -resolvePackageDependencies \
+            set +e
+            xcodebuild -resolvePackageDependencies \
               -project "$PROJECT" \
               -scheme "$SCHEME" \
-              -derivedDataPath "$DERIVED_DATA" \
-              -skipPackagePluginValidation 2>&1 | tee -a "$LOG"; then
-              echo "::endgroup::"
+              -derivedDataPath "$DERIVED_DATA" 2>&1 | tee -a "$LOG"
+            status=${PIPESTATUS[0]}
+            set -e
+            echo "::endgroup::"
+            if [ "$status" -eq 0 ]; then
               echo "Package resolution succeeded on attempt $attempt."
               exit 0
             fi
-            echo "::endgroup::"
-            echo "::warning::Package resolution attempt $attempt failed."
-            sleep 10
+            # Only retry transient clone/network failures. A project that cannot
+            # be read will never succeed on a retry.
+            if ! grep -qiE 'Could not resolve host|Operation timed out|Failed to clone|connection reset|TLS|network' "$LOG"; then
+              echo "::error::Non-retryable package resolution failure (status $status)."
+              exit "$status"
+            fi
+            echo "::warning::Transient package resolution failure on attempt $attempt; retrying."
+            sleep 15
           done
           echo "Package resolution failed after 3 attempts."
           exit 1
@@ -86,10 +103,16 @@ jobs:
             echo "::error::Package resolution failed and produced no log."
             exit 1
           fi
-          FIRST=$(grep -m1 -E '^.*error:' "$LOG" || true)
-          if [ -z "$FIRST" ]; then
-            FIRST=$(grep -m1 -E 'error|fatal|Could not resolve' "$LOG" || true)
+          # Emit the first error plus the lines after it as annotations, because
+          # the raw log is not downloadable without authentication.
+          awk '/error:/{f=1} f{print "::error::" $0; n++} n>=6{exit}' "$LOG" || true
+          if [ -f build/list.log ]; then
+            awk '/error|damaged|cannot be opened/{f=1} f{print "::error::[list] " $0; n++} n>=6{exit}' build/list.log || true
           fi
+          if [ "$(wc -l < "$LOG")" -le 40 ]; then
+            sed 's/^/::error::/' "$LOG" || true
+          fi
+          FIRST=$(grep -m1 -E 'error:' "$LOG" || true)
           if [ -z "$FIRST" ]; then
             FIRST=$(tail -n 20 "$LOG")
           fi
