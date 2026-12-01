@@ -119,7 +119,7 @@ public struct WidgetSpec: Codable, Equatable, Sendable {
     }
 }
 
-public enum WidgetSize: String, CaseIterable, Identifiable, Sendable {
+public enum WidgetSize: String, CaseIterable, Codable, Identifiable, Sendable {
     case small
     case medium
     case large
