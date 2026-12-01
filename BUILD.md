@@ -244,6 +244,13 @@ The workflow runs on every push and pull request:
 
 Signing is disabled in CI. Build and test logs are attached to the workflow run.
 
+CI targets `macos-15-intel` (x64). The arm64 `macos-15` label is often
+backlogged for public repositories; GitHub cancels a job that never gets a
+runner (`The job was not acquired by Runner of type hosted`). If the x64 image
+is unavailable, switch `runs-on` to `macos-15` and re-run later. Compiler errors
+and test failures are also republished as check-run annotations, because raw
+logs require an authenticated download.
+
 ### If CI fails
 
 Start with the first error, not the last. Likely areas:
