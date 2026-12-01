@@ -1,0 +1,11 @@
+#include "Base.xcconfig"
+
+PRODUCT_NAME = ScriptableX
+PRODUCT_BUNDLE_IDENTIFIER = com.scriptablex.app
+INFOPLIST_FILE = ScriptableX/Resources/Info.plist
+CODE_SIGN_ENTITLEMENTS = ScriptableX/Resources/ScriptableX.entitlements
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) SX_APP
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

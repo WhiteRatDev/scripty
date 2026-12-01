@@ -1,0 +1,12 @@
+#include "Base.xcconfig"
+
+PRODUCT_NAME = ScriptWidgetExtension
+PRODUCT_BUNDLE_IDENTIFIER = com.scriptablex.app.widget
+INFOPLIST_FILE = WidgetExtension/Resources/Info.plist
+CODE_SIGN_ENTITLEMENTS = WidgetExtension/Resources/Widget.entitlements
+SKIP_INSTALL = YES
+APPLICATION_EXTENSION_API_ONLY = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) SX_WIDGET
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

@@ -1,0 +1,17 @@
+#include "Base.xcconfig"
+
+PRODUCT_NAME = ScriptableXCore
+PRODUCT_BUNDLE_IDENTIFIER = com.scriptablex.core
+DEFINES_MODULE = YES
+// Static framework: linked into both the app and the widget extension
+// without needing to embed and sign a second copy at runtime.
+MACH_O_TYPE = staticlib
+SKIP_INSTALL = YES
+// The core contains the JavaScript bridge, including UI-backed services
+// (photo picker, pasteboard). Those services are guarded at runtime so widget
+// scripts cannot reach them. Keeping the flag off is required because a single
+// static framework is shared by the app and the widget extension.
+APPLICATION_EXTENSION_API_ONLY = NO
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) SX_CORE
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1

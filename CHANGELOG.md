@@ -1,0 +1,138 @@
+# Changelog
+
+All notable changes to Scriptable X are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+semantic versioning once it reaches a verified release.
+
+## [Unreleased — 0.1.0]
+
+Source-complete initial implementation. **No Xcode build or XCTest run has been
+recorded from the development checkout yet; verification happens in GitHub
+Actions after the repository is pushed.**
+
+### Added
+
+#### App and UI
+
+- Native SwiftUI app with five tabs: Scripts, Editor, Widgets, Console and
+  Settings.
+- Dark-first design system (`#0D0F14`, `#171A21`, `#8B7CFF`, `#FFFFFF` /
+  `#9298A5`, `#50D890`, `#FF5C70`) with light-mode variants.
+- Script library with folders, search across names/paths/tags/content, filters
+  (all, favourites, recent), sorting, favourites, recents, tags and notes.
+- Create, rename, duplicate, move, delete, import, export and share scripts.
+- Per-script version history with restore.
+- Runestone editor with tree-sitter JavaScript highlighting, line numbers,
+  system find-and-replace, autosave, configurable font size/tab width/wrapping,
+  invisible-character display, and insert/find/keyboard access from SwiftUI.
+- JavaScript-aware accessory bar (`{}`, `[]`, `()`, quotes, `=>`, `log`, `if`,
+  `for`, `await`, `try`).
+- RUN / STOP / SAVE / FORMAT / SHARE actions, status bar, duration, outcome and
+  a tappable error card with line and stack.
+- Console with log/run modes, level filtering, search, clear and export.
+- Settings for appearance, editor, execution limits, network, widgets,
+  security, history, diagnostics and reset.
+- Diagnostics copy/share and an in-app URL scheme reference.
+
+#### JavaScript runtime
+
+- Fresh `JSVirtualMachine` and `JSContext` per run on a dedicated serial queue.
+- `Shared/prelude.js` evaluated before user code, with a Scriptable-style API.
+- Async wrapper enabling top-level `await`.
+- Structured `ScriptError` with name, message, stack, line and column.
+- Cooperative cancellation, run timeout, abandoned-VM handling and a runtime
+  registry for pending promises.
+- Separate app, shortcut and widget runtime modes with interactive-UI gating.
+
+#### Native APIs
+
+- `console` with log/info/warning/error/system levels.
+- `Request` with GET/POST/PUT/PATCH/DELETE, headers, query parameters, text,
+  JSON and binary bodies, redirects, timeouts, Base64 downloads and response
+  headers.
+- `FileManager` with string/JSON/Base64 I/O, append, listing, exists, metadata,
+  create, remove, move, copy and download, confined to the App Group.
+- `Pasteboard` for text and images.
+- `Keychain` with per-script namespaces.
+- `Device` battery, system, screen, brightness, language, locale, time zone and
+  dark-mode information.
+- `Notification` authorization, scheduling, cancellation and pending requests.
+- `Location` current location and reverse geocoding.
+- `Calendar` calendars, events, event creation and removal.
+- `Reminders` lists, fetching, creation, completion and removal.
+- `Photos` picker, save, latest and count.
+- `btoa` / `atob`.
+
+#### Widgets
+
+- `ListWidget`, `WidgetStack`, `WidgetText`, `WidgetImage`, `WidgetSpacer`,
+  `WidgetDate`, `Color`, `Font` and `Size`.
+- Stack layout, spacing, alignment, padding, backgrounds, corner radius,
+  borders, opacity, links, text styling and image sizing.
+- Small, medium and large previews in the Widgets tab.
+- In-app widget preview that runs the script in widget mode.
+- Default widget script selection and timeline reload.
+- WidgetKit extension with static timeline provider and error/placeholder
+  states.
+- iOS 17 `AppIntentConfiguration` with per-widget script selection.
+- Availability-gated `WidgetBundle` so one binary registers the configurable
+  widget on iOS 17+ and the static widget on iOS 16.
+
+#### Integration
+
+- `scriptablex://run`, `scriptablex://open` and `scriptablex://create`.
+- Confirmation for external run links, controlled by a setting.
+- Query parameters, input text and shortcut name exposed through `args`.
+- `RunScriptIntent` App Intent and App Shortcut phrases for Shortcuts.
+- Notification tap routing through the same URL handler.
+
+#### Persistence and security
+
+- App Group container with a sandbox fallback for unsigned/test environments.
+- File-per-script storage plus a rebuildable JSON metadata index.
+- Settings in shared `UserDefaults` with forward-compatible decoding.
+- Debounced console and run-history persistence.
+- `PathGuard` rejecting absolute paths, `~`, NUL bytes, Windows separators and
+  traversal outside the sandbox.
+- Name and folder validation.
+- Per-script Keychain isolation.
+- Global network switch and confirmation for untrusted runs.
+
+#### Tooling and quality
+
+- Deterministic `ScriptableX.xcodeproj` generator.
+- Static project validator covering file references, groups, build phases,
+  scheme, plists, entitlements, deployment target and prelude symbols.
+- Swift/JavaScript syntax checker with balanced-delimiter and lexical checks.
+- GitHub Actions macOS workflow: generate, validate, syntax-check, resolve
+  packages, build, test and upload logs.
+- XCTest suite for path safety, storage, widget codec and runtime behaviour.
+- README, architecture, API reference, build guide, roadmap, limitations and
+  MIT license.
+
+### Known issues and deviations
+
+- **Per-widget script selection requires iOS 17 or later.** On iOS 16 the
+  widget uses the default script. This is a deliberate platform limitation,
+  not the original ideal.
+- **Synchronous infinite loops cannot be terminated.** JavaScriptCore exposes
+  no public interruption API. The run is reported as timed out, but the blocked
+  VM/thread is abandoned until the loop exits or the process ends.
+- **CI verification is pending.** The project has not yet been compiled with
+  Xcode or tested on a device from this checkout.
+- **iOS 16 runtime is not covered by CI.** CI builds for a modern simulator
+  runtime; iOS 16.7.15 requires manual device testing.
+- The JavaScript API is a focused subset, not every Scriptable API.
+- `btoa`/`atob` are byte-oriented and not UTF-8 safe.
+- Widget refresh cadence is controlled by WidgetKit.
+- `RunScriptIntent` sets `openAppWhenRun = true`, so Shortcuts brings the app to
+  the foreground.
+
+### Verification
+
+- Static project validation (`python Tools/validate_project.py`): **passed**, 0 warnings.
+- Swift/JavaScript syntax check (`node Tools/swift_syntax_check.mjs`): **passed**,
+  53 Swift files and 1 JavaScript file, 0 warnings.
+- Xcode build: **not run**.
+- XCTest: **not run**.
+- Device testing on iPhone 8 Plus / iOS 16.7.15: **not run**.

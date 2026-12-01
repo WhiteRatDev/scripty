@@ -1,0 +1,353 @@
+# Build and Test
+
+## Verification status
+
+This repository is developed on Windows, where Xcode and the iOS SDK are not
+available. The Swift sources, project graph and JavaScript have been checked
+with repository-local static tools, but **no successful Xcode build or XCTest
+run has been recorded from this checkout yet**. The first real compile and test
+happen in GitHub Actions after the repository is pushed.
+
+Do not describe a build as verified until the CI workflow is green. The
+workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
+---
+
+## Toolchain
+
+| Tool | Version | Used for |
+| --- | --- | --- |
+| macOS | 14+ | Xcode |
+| Xcode | 15+ | Build, tests, simulator |
+| Swift | 5 language mode | Source |
+| Python | 3.9+ | Project generation and validation |
+| Node.js | 18+ | Static syntax check and `node --check` |
+| iOS Simulator | Any available iPhone runtime | Unit tests |
+| iOS device | iOS 16.0+ | Manual validation |
+
+The minimum deployment target is fixed at **iOS 16.0** in
+`Config/Base.xcconfig`. The reference device is **iPhone 8 Plus / iOS
+16.7.15**. Newer APIs are guarded with `#available`.
+
+CI uses `macos-15`, which supplies the current Xcode and simulator runtimes.
+That validates compilation and tests on a modern runtime, but it does **not**
+prove runtime behaviour on iOS 16.7.15. Run the app on the reference device
+before claiming iOS 16 device support.
+
+---
+
+## 0. Static checks (any OS)
+
+From the repository root:
+
+```bash
+python3 Tools/generate_xcodeproj.py
+python3 Tools/validate_project.py
+node Tools/swift_syntax_check.mjs
+```
+
+On Windows:
+
+```powershell
+python Tools\generate_xcodeproj.py
+python Tools\validate_project.py
+node Tools\swift_syntax_check.mjs
+```
+
+Expected output:
+
+- generator: writes `ScriptableX.xcodeproj`, prints file and target counts;
+- validator: `Project validation passed (0 warning(s))`;
+- syntax check: all Swift and JavaScript files pass with 0 warnings.
+
+These checks do **not** type-check Swift. They catch missing files, broken
+build phases, stale references, unbalanced delimiters, suspicious tokens and
+JavaScript syntax errors.
+
+---
+
+## 1. Generate the project
+
+`ScriptableX.xcodeproj` is generated; `project.pbxproj` must not be edited by
+hand.
+
+```bash
+python3 Tools/generate_xcodeproj.py
+```
+
+Run it after:
+
+- adding, renaming or deleting a Swift/JavaScript/resource file;
+- changing target membership in `Tools/generate_xcodeproj.py`;
+- adding a root document listed in `ROOT_FILES`;
+- changing package versions.
+
+The generator is deterministic: UUIDs are derived from stable keys, so a
+regeneration without file changes produces the same project.
+
+The generator discovers files by walking these directories:
+
+- `ScriptableXCore/` → core target;
+- `ScriptableX/` → app target;
+- `WidgetExtension/` → widget target;
+- `Tests/` → test target.
+
+`Shared/prelude.js` is added explicitly as a resource to the app, widget and
+test targets.
+
+---
+
+## 2. Open in Xcode
+
+```bash
+open ScriptableX.xcodeproj
+```
+
+The shared scheme is `ScriptableX`. It builds the app and includes
+`ScriptableXCoreTests` as a testable.
+
+### Signing
+
+1. Select the `ScriptableX` target → *Signing & Capabilities*.
+2. Choose your development team.
+3. Repeat for `ScriptWidgetExtension`.
+4. Confirm both targets have **App Groups** with
+   `group.com.scriptablex.shared`.
+
+If you change identifiers, update all of:
+
+| Setting | File |
+| --- | --- |
+| App bundle ID | `Config/App.xcconfig` |
+| Widget bundle ID | `Config/Widget.xcconfig` |
+| App Group entitlement | `ScriptableX/Resources/ScriptableX.entitlements` |
+| App Group entitlement | `WidgetExtension/Resources/Widget.entitlements` |
+| App Group constant | `ScriptableXCore/Sources/Support/AppGroup.swift` |
+
+The App Group must be identical in both entitlements and in `AppGroup.identifier`.
+If the entitlement is unavailable, the app falls back to a sandbox directory,
+but the widget cannot see that directory.
+
+### Running without a team
+
+Simulator builds can use:
+
+```bash
+xcodebuild build \
+  -project ScriptableX.xcodeproj \
+  -scheme ScriptableX \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/DerivedData \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY=""
+```
+
+Without signing, the App Group entitlement may not resolve in the simulator.
+The app still runs using the fallback container; widget sharing may not work.
+For full widget testing, use a signed run with a valid App Group.
+
+---
+
+## 3. Build from the command line
+
+```bash
+xcodebuild build \
+  -project ScriptableX.xcodeproj \
+  -scheme ScriptableX \
+  -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' \
+  -derivedDataPath build/DerivedData \
+  -skipPackagePluginValidation \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY=""
+```
+
+Swift packages are resolved automatically. To resolve explicitly:
+
+```bash
+xcodebuild -resolvePackageDependencies \
+  -project ScriptableX.xcodeproj \
+  -scheme ScriptableX \
+  -derivedDataPath build/DerivedData
+```
+
+Packages:
+
+- [Runestone](https://github.com/simonbs/Runestone) `0.5.2`
+- [TreeSitterLanguages](https://github.com/simonbs/TreeSitterLanguages)
+  `0.1.10`, product `TreeSitterJavaScriptRunestone`
+
+No other third-party dependencies are used.
+
+---
+
+## 4. Tests
+
+List simulators:
+
+```bash
+xcrun simctl list devices available
+```
+
+Run the suite on a specific iPhone simulator:
+
+```bash
+xcodebuild test \
+  -project ScriptableX.xcodeproj \
+  -scheme ScriptableX \
+  -configuration Debug \
+  -destination 'platform=iOS Simulator,name=iPhone 16' \
+  -derivedDataPath build/DerivedData \
+  -skipPackagePluginValidation \
+  CODE_SIGNING_ALLOWED=NO \
+  CODE_SIGNING_REQUIRED=NO \
+  CODE_SIGN_IDENTITY=""
+```
+
+Or select the first available iPhone with `simctl list -j` as CI does.
+
+The test bundle hosts the app (`TEST_HOST`) so `prelude.js` is available from
+the app bundle. The prelude is also copied into the test bundle as a resource.
+Expect deprecation warnings for `EKEventStore.requestAccess(to:)` and
+`fetchReminders`; they are not errors.
+
+### What the tests cover
+
+| File | Coverage |
+| --- | --- |
+| `PathGuardTests` | Path resolution, traversal, separators, names, folders |
+| `ScriptStoreTests` | CRUD, folders, rename, duplicate, history, import/export, persistence |
+| `WidgetSpecCodecTests` | JSON round-trip, every node field, malformed input, sizes, colours |
+| `ScriptRuntimeTests` | Console, await, errors, widgets, API surface, arguments, timeout, cancellation |
+
+Tests manipulate temporary directories and the shared App Group fallback. They
+do not modify your real scripts unless a test explicitly uses the shared store;
+the current suite injects temporary roots where it matters.
+
+---
+
+## 5. CI
+
+The workflow runs on every push and pull request:
+
+1. checkout;
+2. print Xcode, simulator runtimes, Python, Node and Swift versions;
+3. `python3 Tools/generate_xcodeproj.py`;
+4. `python3 Tools/validate_project.py`;
+5. `node Tools/swift_syntax_check.mjs`;
+6. `xcodebuild -resolvePackageDependencies`;
+7. `xcodebuild build` for `generic/platform=iOS Simulator`;
+8. `xcodebuild test` on the first available iPhone simulator;
+9. upload `build/*.log` as an artifact.
+
+Signing is disabled in CI. Build and test logs are attached to the workflow run.
+
+### If CI fails
+
+Start with the first error, not the last. Likely areas:
+
+- **WidgetBundle availability.** `WidgetBundleBuilder` has no `buildEither`;
+  the bundle uses a helper function returning `some Widget`. If the compiler
+  still rejects the availability split, check the exact Xcode version and the
+  branch types.
+- **Runestone API drift.** The project pins `0.5.2`. If the tag is unavailable
+  or the API differs, align `EditorTheme`, `CodeEditorView` and
+  `TextViewState(text:theme:language:)` with the resolved version.
+- **AppIntents signatures.** `RunScriptIntent`, `ScriptSelectionIntent`,
+  `AppEntity` queries and `String.IntentInputOptions()` must match the SDK.
+- **Test host resources.** If `prelude.js` is missing at runtime, confirm the
+  app and test resource phases in `Tools/validate_project.py` output.
+- **Signing in CI.** Keep `CODE_SIGNING_ALLOWED=NO`,
+  `CODE_SIGNING_REQUIRED=NO` and an empty identity.
+- **Simulator selection.** The CI script requires an available iPhone; a runner
+  image without one needs a different destination.
+
+Do not “fix” a compile error by deleting a test or disabling a feature. Fix the
+signature or document a real limitation.
+
+---
+
+## 6. Release build
+
+Manual archive (requires a team and provisioning):
+
+```bash
+xcodebuild archive \
+  -project ScriptableX.xcodeproj \
+  -scheme ScriptableX \
+  -configuration Release \
+  -destination 'generic/platform=iOS' \
+  -archivePath build/ScriptableX.xcarchive
+```
+
+Then export with an `ExportOptions.plist` appropriate for your distribution
+method, or use Xcode's Organizer.
+
+Before release:
+
+- run all static checks;
+- confirm CI is green;
+- run on the reference iPhone 8 Plus / iOS 16.7.15;
+- test widgets on both an iOS 16 and an iOS 17+ device;
+- verify App Group sharing and Keychain behaviour after reinstall;
+- check the URL scheme and Shortcuts intent;
+- review the privacy usage descriptions in `ScriptableX/Resources/Info.plist`.
+
+---
+
+## 7. Troubleshooting
+
+### “prelude.js is missing from the application bundle”
+
+`ScriptRuntime` looks in `Bundle(for: ScriptRuntime.self)` and `Bundle.main`.
+Confirm `Shared/prelude.js` is in the app target's *Copy Bundle Resources*
+phase (`Tools/validate_project.py` checks this). In tests, confirm it is also in
+the test bundle.
+
+### Widget shows “Create a script and choose it as the default widget script”
+
+- no scripts exist;
+- the default widget script ID points at a deleted script;
+- the App Group is misconfigured, so the extension sees an empty library.
+
+Select a default in *Settings → Widgets* or the Widgets tab, then reload
+timelines.
+
+### Widgets do not update
+
+WidgetKit controls the schedule. The app's refresh interval is a request.
+Use the Widgets tab's refresh button or `WidgetCenter.reloadAllTimelines()` by
+reopening the app. Low Power Mode and usage patterns can delay refreshes.
+
+### Build fails on the widget bundle
+
+See the CI section. The availability workaround is the highest-risk source
+construct and is documented in `WidgetExtension/ScriptableXWidgetBundle.swift`.
+
+### Package resolution fails
+
+```bash
+rm -rf build/DerivedData
+xcodebuild -resolvePackageDependencies -project ScriptableX.xcodeproj -scheme ScriptableX
+```
+
+Check network access to GitHub and that the pinned versions still exist.
+
+### Changed a file but Xcode does not see it
+
+Rerun the generator, close and reopen the project. Never add files directly in
+Xcode's project navigator unless you also update the generator; the next
+regeneration will remove them.
+
+---
+
+## 8. Windows notes
+
+Windows can run the generator, validator and Node checks. It cannot run
+`xcodebuild`, the simulator, or the XCTest suite. WSL does not change this: the
+iOS SDK is macOS-only.
+
+Use Windows for editing and static checks, then push to GitHub and read the CI
+logs. Do not infer a successful build from the static checks.
