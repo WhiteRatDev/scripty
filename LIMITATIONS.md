@@ -114,14 +114,15 @@ Both the static and configurable widgets use `WidgetConstants.kind`
 (`"ScriptableXWidget"`). Only one is registered at runtime, but there is no
 separate “small-only” or themed widget kind in the gallery.
 
-### 13. Availability workaround is source-reviewed, not yet compiled
+### 13. Widget bundle uses a custom `@main` launcher
 
-`WidgetBundleBuilder` lacks `buildEither`, so the bundle moves the
-`#available(iOS 17.0, *)` check into a helper returning `some Widget` and uses
-`WidgetBundleBuilder.buildBlock` for the configurable branch. This is the
+`WidgetBundleBuilder` lacks general control-flow support, and a helper returning
+`some Widget` cannot return two different bundle types from its branches. The
+extension uses a custom `@main` type that calls `main()` on an
+availability-gated iOS 17 `WidgetBundle` or on the iOS 16 bundle. This is a
 documented community workaround, but it has not yet been compiled against the
-iOS SDK from this checkout. It is the highest-risk source construct in the
-project.
+iOS SDK from this checkout. It is still one of the highest-risk source
+constructs in the project.
 
 ### 14. Widget images are always resizable
 

@@ -385,13 +385,15 @@ WidgetNodeView (recursive SwiftUI renderer)
   is selected it prefers a script named `Widget Gallery`, then the most
   recently modified script.
 
-`WidgetBundleBuilder` has no `buildEither`, so a plain `if #available` inside
-`var body: some Widget` does not compile reliably. The bundle moves the
-condition into a helper function returning `some Widget`; the iOS 17 branch
-returns `WidgetBundleBuilder.buildBlock(ConfigurableScriptableXWidget())`, the
-iOS 16 branch returns the static widget. Both configurations use the same
-`kind`, so only one is registered at runtime. This shape is source-reviewed and
-will be validated by the macOS CI build.
+`WidgetBundleBuilder` cannot branch on arbitrary conditions, and a helper
+returning `some Widget` cannot return two different bundle types from its
+branches. The extension therefore uses a custom `@main` entry point
+(`ScriptableXWidgetLauncher`) that calls `main()` on
+`ScriptableXWidgetBundle17` on iOS 17+ and on `ScriptableXWidgetBundle16`
+otherwise. The iOS 17 bundle is availability-gated, so the iOS 16 bundle never
+references `AppIntentConfiguration`. Both configurations use the same `kind`,
+so only one is registered at runtime. This shape is source-reviewed and will be
+validated by the macOS CI build.
 
 ### Refresh
 
@@ -540,8 +542,9 @@ first available iPhone simulator.
   `.js` files. The index is rebuildable from the file system.
 - **One editor.** Scripts rows open the Editor tab instead of pushing a second
   editor, matching the five-tab brief and avoiding divergent editor state.
-- **Availability-gated widget bundle helper.** The only known way to register a
-  different widget configuration on iOS 16 and iOS 17 from one binary with
+- **Custom widget entry point instead of a conditional bundle body.** A `@main`
+  launcher selects an availability-gated iOS 17 `WidgetBundle` or the iOS 16
+  bundle, avoiding the result-builder and opaque-return-type limitations of
   `WidgetBundleBuilder`.
 - **Honest limitations over false guarantees.** Synchronous loop termination,
   iOS 16 per-widget configuration and widget refresh cadence cannot be solved

@@ -43,13 +43,59 @@ jobs:
       - name: Swift and JavaScript static checks
         run: node Tools/swift_syntax_check.mjs
 
-      - name: Resolve Swift packages
+      - name: Check resolved packages file
         run: |
           set -euo pipefail
-          xcodebuild -resolvePackageDependencies \
-            -project "$PROJECT" \
-            -scheme "$SCHEME" \
-            -derivedDataPath "$DERIVED_DATA"
+          RESOLVED="$PROJECT/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+          if [ ! -f "$RESOLVED" ]; then
+            echo "::error::Missing $RESOLVED. The generator must preserve the pinned Package.resolved."
+            exit 1
+          fi
+          cat "$RESOLVED"
+
+      - name: Resolve Swift packages
+        id: resolve
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          LOG=build/resolve.log
+          : > "$LOG"
+          for attempt in 1 2 3; do
+            echo "::group::Resolve attempt $attempt"
+            if xcodebuild -resolvePackageDependencies \
+              -project "$PROJECT" \
+              -scheme "$SCHEME" \
+              -derivedDataPath "$DERIVED_DATA" \
+              -skipPackagePluginValidation 2>&1 | tee -a "$LOG"; then
+              echo "::endgroup::"
+              echo "Package resolution succeeded on attempt $attempt."
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "::warning::Package resolution attempt $attempt failed."
+            sleep 10
+          done
+          echo "Package resolution failed after 3 attempts."
+          exit 1
+
+      - name: Report package resolution failure
+        if: failure() && steps.resolve.outcome == 'failure'
+        run: |
+          LOG=build/resolve.log
+          if [ ! -f "$LOG" ]; then
+            echo "::error::Package resolution failed and produced no log."
+            exit 1
+          fi
+          FIRST=$(grep -m1 -E '^.*error:' "$LOG" || true)
+          if [ -z "$FIRST" ]; then
+            FIRST=$(grep -m1 -E 'error|fatal|Could not resolve' "$LOG" || true)
+          fi
+          if [ -z "$FIRST" ]; then
+            FIRST=$(tail -n 20 "$LOG")
+          fi
+          echo "::error title=Swift package resolution failed::$FIRST"
+          echo "----- last 60 lines of $LOG -----"
+          tail -n 60 "$LOG"
 
       - name: Build for iOS Simulator
         run: |

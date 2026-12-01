@@ -248,10 +248,11 @@ Signing is disabled in CI. Build and test logs are attached to the workflow run.
 
 Start with the first error, not the last. Likely areas:
 
-- **WidgetBundle availability.** `WidgetBundleBuilder` has no `buildEither`;
-  the bundle uses a helper function returning `some Widget`. If the compiler
-  still rejects the availability split, check the exact Xcode version and the
-  branch types.
+- **WidgetBundle availability.** The extension uses a custom `@main` launcher
+  that calls `main()` on an availability-gated iOS 17 `WidgetBundle` or on the
+  iOS 16 bundle. If the compiler rejects it, check the
+  `@available(iOSApplicationExtension 17.0, *)` annotations and the
+  `WidgetBundle.main()` signatures.
 - **Runestone API drift.** The project pins `0.5.2`. If the tag is unavailable
   or the API differs, align `EditorTheme`, `CodeEditorView` and
   `TextViewState(text:theme:language:)` with the resolved version.
