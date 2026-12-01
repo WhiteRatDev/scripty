@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import ScriptableXCore
 
 enum ScriptIntentError: LocalizedError {
     case scriptNotFound

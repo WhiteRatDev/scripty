@@ -1,5 +1,6 @@
 import Combine
 import Runestone
+import ScriptableXCore
 import SwiftUI
 import TreeSitterJavaScriptRunestone
 import UIKit

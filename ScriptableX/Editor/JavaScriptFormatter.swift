@@ -1,4 +1,5 @@
 import Foundation
+import ScriptableXCore
 
 /// A conservative JavaScript re-indenter.
 ///

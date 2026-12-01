@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import ScriptableXCore
 import WidgetKit
 
 @available(iOS 17.0, *)

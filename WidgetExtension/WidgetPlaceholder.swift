@@ -1,4 +1,5 @@
 import Foundation
+import ScriptableXCore
 
 /// Static preview shown before the first timeline is computed and in the
 /// widget gallery. It intentionally does not run JavaScript.

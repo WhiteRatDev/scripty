@@ -1,4 +1,5 @@
 import Foundation
+import ScriptableXCore
 import SwiftUI
 
 struct EditorView: View {
