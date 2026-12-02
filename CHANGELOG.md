@@ -7,9 +7,10 @@ semantic versioning once it reaches a verified release.
 ## [Unreleased — 0.1.0]
 
 Source-complete initial implementation. Verified by GitHub Actions on
-2026-12-02: run `46833788561` built the app and widget extension and passed the
-XCTest suite, and the `IPA` workflow run `46835055148` produced an inspected
-unsigned IPA. Device runtime on iOS 16.7.15 and signed distribution remain
+2026-12-02: run `46843062628` built the app and widget extension and passed the
+XCTest suite, and the `IPA` workflow run `46844922426` produced an inspected
+unsigned IPA and a TrollStore IPA whose binaries embed the App Group
+entitlement. Device runtime on iOS 16.7.15 and signed distribution remain
 unverified.
 
 ### Fixed
@@ -160,9 +161,11 @@ unverified.
 - Static project validation (`python Tools/validate_project.py`): **passed**, 0 warnings.
 - Swift/JavaScript syntax check (`node Tools/swift_syntax_check.mjs`): **passed**,
   53 Swift files and 1 JavaScript file, 0 warnings.
-- Xcode build (CI run `46833788561`, commit `c0e3bec`): **passed**.
+- Xcode build (CI run `46843062628`, commit `f9999a0`): **passed**.
 - XCTest (same CI run): **passed**.
-- Unsigned IPA archive and packaging (CI run `46835055148`): **passed**; artifact
-  downloaded and inspected.
+- Unsigned and TrollStore IPA archive, packaging and entitlement check (CI run
+  `46844922426`, commit `f9999a0`): **passed**; both artifacts downloaded and
+  inspected. The TrollStore IPA embeds `group.com.scriptablex.shared` in the app
+  and widget binaries.
 - Device testing on iPhone 8 Plus / iOS 16.7.15: **not run**.
 - Signed install, TestFlight and App Store: **not done**.

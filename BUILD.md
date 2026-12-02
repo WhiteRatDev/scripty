@@ -6,25 +6,31 @@ Verified on **2026-12-02** with GitHub Actions:
 
 | Check | Result | Run / commit |
 | --- | --- | --- |
-| Static checks, `xcodebuild build` (iOS Simulator), `xcodebuild test` | success | `46833788561` / `c0e3bec` |
-| Unsigned IPA archive and packaging | success | `46835055148` / `c0e3bec` |
+| Static checks, `xcodebuild build` (iOS Simulator), `xcodebuild test` | success | `46843062628` / `f9999a0` |
+| Unsigned and TrollStore IPA archive, packaging and entitlement check | success | `46844922426` / `f9999a0` |
 
-The downloaded artifact was inspected after the IPA run:
+Both artifacts were downloaded from run `46844922426` and inspected:
 
-- `ScriptableX-0.1.0-1-unsigned.ipa`, 1,436,021 bytes,
-  SHA-256 `e2822fc1a300bc0bfa2c87b4e42e4018a6ba3eeab63856acf6ad5bac555c4331`;
+- `ScriptableX-0.1.0-1-unsigned.ipa`, 1,439,584 bytes,
+  SHA-256 `e2c9a86ca541e5de210c1deb950773c98be4640644fedd0e7c48c3b5a2e4d9e0`;
+- `ScriptableX-0.1.0-1-trollstore.ipa`, 1,487,787 bytes,
+  SHA-256 `dcae2b0c9b1c8435a46ee8c20af4941984c31300436521de23b61f84b6e1fe94`;
 - `Payload/ScriptableX.app` with bundle ID `com.scriptablex.app`;
 - `PlugIns/ScriptWidgetExtension.appex` with bundle ID
   `com.scriptablex.app.widget` and extension point
   `com.apple.widgetkit-extension`;
 - `prelude.js`, the Runestone and TreeSitter query bundles, and
   `MinimumOSVersion = 16.0` in both Info.plists;
-- no `_CodeSignature` directory, as expected for an unsigned build.
+- the unsigned IPA has no `LC_CODE_SIGNATURE`;
+- the TrollStore IPA embeds a code signature in both `ScriptableX` and
+  `ScriptWidgetExtension`, and both signatures contain
+  `com.apple.security.application-groups` =
+  `group.com.scriptablex.shared`.
 
-This proves compilation, unit tests and archive packaging on the CI
-toolchain. It does **not** prove runtime behaviour on the reference
-iPhone 8 Plus / iOS 16.7.15, and the unsigned IPA must be signed locally
-before installation (see section 7).
+This proves compilation, unit tests, archive packaging and the TrollStore
+entitlement patch on the CI toolchain. It does **not** prove runtime behaviour
+on the reference iPhone 8 Plus / iOS 16.7.15, and the unsigned IPA must be
+signed locally before installation (see section 7).
 
 ---
 

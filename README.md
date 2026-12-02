@@ -11,14 +11,15 @@ endorsed by the makers of Scriptable.
 
 ## Status
 
-**Pre-release `0.1.0` — CI build, unit tests and unsigned IPA verified;
-device runtime pending.**
+**Pre-release `0.1.0` — CI build, unit tests, unsigned IPA and TrollStore IPA
+verified; device runtime pending.**
 
 The repository contains the complete app, widget extension, core framework,
 JavaScript prelude, project generator, static validators and XCTest suite.
-GitHub Actions run `46833788561` (commit `c0e3bec`) compiled the app and widget
-extension and passed the XCTest suite; the `IPA` workflow run `46835055148`
-produced an inspected unsigned IPA. The development machine is Windows, so
+GitHub Actions run `46843062628` (commit `f9999a0`) compiled the app and widget
+extension and passed the XCTest suite; the `IPA` workflow run `46844922426`
+produced an inspected unsigned IPA and a TrollStore IPA with the App Group
+entitlement embedded in both binaries. The development machine is Windows, so
 nothing has been run on a physical iPhone. Treat iOS 16.7.15 device behaviour
 as **unverified** until the reference iPhone 8 Plus is tested.
 

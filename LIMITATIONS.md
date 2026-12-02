@@ -14,10 +14,10 @@ The project is developed on Windows. The Swift sources and project graph are
 checked statically and the JavaScript with `node --check`; `xcodebuild` and
 XCTest only run in GitHub Actions.
 
-**Status:** CI run `46833788561` (commit `c0e3bec`) compiled the app and widget
-extension and passed the XCTest suite, and the `IPA` workflow run `46835055148`
-archived and packaged an unsigned IPA. See [BUILD.md](BUILD.md) for the
-inspected artifact.
+**Status:** CI run `46843062628` (commit `f9999a0`) compiled the app and widget
+extension and passed the XCTest suite, and the `IPA` workflow run `46844922426`
+archived and packaged an unsigned IPA plus a TrollStore IPA with the App Group
+entitlement. See [BUILD.md](BUILD.md) for the inspected artifacts.
 
 **Consequence:** compilation, unit tests and archive packaging are verified on
 the CI toolchain. Device runtime, signing and App Store readiness are not.
@@ -32,11 +32,12 @@ iPhone 8 Plus.
 **Consequence:** “compiles for iOS 16” is not the same as “runs correctly on
 iOS 16”.
 
-### 3. No signed binary release
+### 3. No Apple-signed binary release
 
-The `IPA` workflow produces an **unsigned** `.ipa` artifact that must be signed
-locally with Sideloadly, AltStore or Xcode. There is no signed `.ipa`,
-TestFlight build or App Store listing, and no paid-team CI signing configured.
+The `IPA` workflow produces an **unsigned** `.ipa` that must be signed locally
+with Sideloadly, AltStore or Xcode, plus a **fake-signed** TrollStore `.ipa`
+created with `ldid`. Neither is signed by Apple. There is no TestFlight build or
+App Store listing, and no paid-team CI signing configured.
 
 ---
 
