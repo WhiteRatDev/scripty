@@ -18,9 +18,9 @@ enum WidgetScriptResolver {
             return script
         }
         let scripts = ScriptStore.shared.allScripts()
-        if let gallery = scripts.first(where: { $0.name == "Widget Gallery" }) {
-            return gallery
-        }
+        // Without a stored default (for example after the App Group becomes
+        // available and the old settings are gone), prefer the script the user
+        // edited most recently instead of the demo gallery.
         return scripts.sorted { $0.modifiedAt > $1.modifiedAt }.first
     }
 
