@@ -152,7 +152,9 @@ final class ScriptStoreTests: XCTestCase {
     }
 
     func testImportUsesFileNameAndContent() throws {
-        let source = root.appendingPathComponent("Imported.js")
+        let inbox = try TestSupport.temporaryDirectory()
+        defer { TestSupport.remove(inbox) }
+        let source = inbox.appendingPathComponent("Imported.js")
         try "console.log('imported');".write(to: source, atomically: true, encoding: .utf8)
         let script = try store.importScript(from: source)
         XCTAssertEqual(script.name, "Imported")

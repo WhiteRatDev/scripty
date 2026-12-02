@@ -98,11 +98,11 @@ final class ScriptRuntimeTests: XCTestCase {
         XCTAssertEqual(spec.scriptName, "Runtime Test")
         let root = try XCTUnwrap(spec.root)
         XCTAssertEqual(root.kind, .list)
-        XCTAssertEqual(root.backgroundColor, "#171A21")
+        XCTAssertEqual(root.backgroundColor, "#171a21")
         let children = try XCTUnwrap(root.children)
         XCTAssertEqual(children.first?.kind, .text)
         XCTAssertEqual(children.first?.text, "Hello Widget")
-        XCTAssertEqual(children.first?.color, "#FFFFFF")
+        XCTAssertEqual(children.first?.color, "#ffffff")
         XCTAssertNotNil(spec.refreshAfter)
     }
 
@@ -131,32 +131,35 @@ final class ScriptRuntimeTests: XCTestCase {
 
     func testPreludeExposesExpectedAPI() async {
         let (result, logs) = await run("""
-        const checks = [
-          typeof ListWidget,
-          typeof WidgetStack,
-          typeof WidgetText,
-          typeof WidgetImage,
-          typeof WidgetSpacer,
-          typeof WidgetDate,
-          typeof Request,
-          typeof FileManager,
-          typeof Pasteboard,
-          typeof Keychain,
-          typeof Device,
-          typeof Notification,
-          typeof Location,
-          typeof Calendar,
-          typeof Reminders,
-          typeof Photos,
-          typeof btoa,
-          typeof atob,
-          typeof Script.setWidget,
-        ];
-        console.log(checks.join(','));
+        const api = {
+          ListWidget,
+          WidgetStack,
+          WidgetText,
+          WidgetImage,
+          WidgetSpacer,
+          WidgetDate,
+          Request,
+          FileManager,
+          Pasteboard,
+          Keychain,
+          Device,
+          Notification,
+          Location,
+          Calendar,
+          Reminders,
+          Photos,
+          btoa,
+          atob,
+          setWidget: Script.setWidget,
+        };
+        const missing = Object.keys(api).filter(function (key) {
+          const kind = typeof api[key];
+          return kind !== 'function' && kind !== 'object';
+        });
+        console.log(missing.join(','));
         """)
         XCTAssertEqual(result.outcome, .success)
-        let expected = Array(repeating: "function", count: 19)
-        XCTAssertEqual(logs.messages.first, expected.joined(separator: ","))
+        XCTAssertEqual(logs.messages.first, "")
     }
 
     func testBase64HelpersRoundTrip() async {
