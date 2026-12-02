@@ -8,7 +8,7 @@ final class DeviceService: SyncBridgeService {
 
     init(environment: RuntimeEnvironment) {
         self.environment = environment
-        _ = ServiceSupport.main {
+        ServiceSupport.main {
             UIDevice.current.isBatteryMonitoringEnabled = true
         }
     }

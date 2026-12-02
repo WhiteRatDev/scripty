@@ -352,12 +352,12 @@ final class AppModel: ObservableObject {
         guard scriptStore.allScripts().isEmpty else {
             return
         }
-        try? scriptStore.create(
+        _ = try? scriptStore.create(
             name: "Hello World",
             folder: "Examples",
             content: Self.helloWorldScript
         )
-        try? scriptStore.create(
+        _ = try? scriptStore.create(
             name: "Widget Gallery",
             folder: "Examples",
             content: Self.widgetScript

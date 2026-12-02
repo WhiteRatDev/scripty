@@ -2,14 +2,29 @@
 
 ## Verification status
 
-This repository is developed on Windows, where Xcode and the iOS SDK are not
-available. The Swift sources, project graph and JavaScript have been checked
-with repository-local static tools, but **no successful Xcode build or XCTest
-run has been recorded from this checkout yet**. The first real compile and test
-happen in GitHub Actions after the repository is pushed.
+Verified on **2026-12-02** with GitHub Actions:
 
-Do not describe a build as verified until the CI workflow is green. The
-workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+| Check | Result | Run / commit |
+| --- | --- | --- |
+| Static checks, `xcodebuild build` (iOS Simulator), `xcodebuild test` | success | `46833788561` / `c0e3bec` |
+| Unsigned IPA archive and packaging | success | `46835055148` / `c0e3bec` |
+
+The downloaded artifact was inspected after the IPA run:
+
+- `ScriptableX-0.1.0-1-unsigned.ipa`, 1,436,021 bytes,
+  SHA-256 `e2822fc1a300bc0bfa2c87b4e42e4018a6ba3eeab63856acf6ad5bac555c4331`;
+- `Payload/ScriptableX.app` with bundle ID `com.scriptablex.app`;
+- `PlugIns/ScriptWidgetExtension.appex` with bundle ID
+  `com.scriptablex.app.widget` and extension point
+  `com.apple.widgetkit-extension`;
+- `prelude.js`, the Runestone and TreeSitter query bundles, and
+  `MinimumOSVersion = 16.0` in both Info.plists;
+- no `_CodeSignature` directory, as expected for an unsigned build.
+
+This proves compilation, unit tests and archive packaging on the CI
+toolchain. It does **not** prove runtime behaviour on the reference
+iPhone 8 Plus / iOS 16.7.15, and the unsigned IPA must be signed locally
+before installation (see section 7).
 
 ---
 

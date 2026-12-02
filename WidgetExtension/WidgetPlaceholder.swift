@@ -15,7 +15,7 @@ enum WidgetPlaceholder {
         subtitle.font = WidgetFont(size: 11, weight: "regular")
         subtitle.color = "#9298A5"
 
-        var spacer = WidgetNode(kind: .spacer)
+        let spacer = WidgetNode(kind: .spacer)
 
         var time = WidgetNode(kind: .date)
         time.date = Date()
