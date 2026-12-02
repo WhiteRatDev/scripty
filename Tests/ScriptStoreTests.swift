@@ -31,7 +31,8 @@ final class ScriptStoreTests: XCTestCase {
     func testDuplicateNamesAreRejected() throws {
         _ = try store.create(name: "Hello")
         XCTAssertThrowsError(try store.create(name: "hello")) { error in
-            guard case ScriptStoreError.alreadyExists = error else {
+            guard let storeError = error as? ScriptStoreError,
+                  case .alreadyExists = storeError else {
                 return XCTFail("Expected alreadyExists, got \(error)")
             }
         }

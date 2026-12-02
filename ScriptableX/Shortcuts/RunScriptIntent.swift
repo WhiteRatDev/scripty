@@ -25,7 +25,7 @@ struct ShortcutScriptEntity: AppEntity, Hashable {
 
     var displayRepresentation: DisplayRepresentation {
         DisplayRepresentation(
-            title: LocalizedStringResource(stringLiteral: name),
+            title: "\(name)",
             image: .init(systemName: "curlybraces")
         )
     }

@@ -235,11 +235,7 @@ final class PhotosService: NSObject, AsyncBridgeService, PHPickerViewControllerD
         PHImageManager.default().requestImageDataAndOrientation(
             for: asset,
             options: options
-        ) { data, _, _, error in
-            if let error {
-                completion(.failure(error))
-                return
-            }
+        ) { data, _, _, _ in
             guard let data else {
                 completion(.success(NSNull()))
                 return

@@ -24,8 +24,11 @@ final class PasteboardService: SyncBridgeService {
             }
             return NSNull()
         case "paste", "get":
-            return ServiceSupport.main {
-                UIPasteboard.general.string ?? NSNull()
+            return ServiceSupport.main { () -> Any? in
+                if let value = UIPasteboard.general.string {
+                    return value
+                }
+                return NSNull()
             }
         case "copyImage":
             let base64 = try BridgePayload.string(payload, "image")
@@ -37,7 +40,7 @@ final class PasteboardService: SyncBridgeService {
             }
             return NSNull()
         case "pasteImage":
-            return ServiceSupport.main {
+            return ServiceSupport.main { () -> Any? in
                 guard let image = UIPasteboard.general.image,
                       let data = image.pngData() else {
                     return NSNull()

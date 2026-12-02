@@ -45,6 +45,7 @@ public final class ScriptRunner: ObservableObject {
         let runID = environment.runID
         let scriptID = script.id
         let scriptName = script.name
+        let console = self.console
         environment.onLog = { [weak console] level, message in
             console?.append(
                 level: level,

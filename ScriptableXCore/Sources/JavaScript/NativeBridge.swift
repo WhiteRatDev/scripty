@@ -90,9 +90,10 @@ final class NativeBridge {
             return self.handleSync(method: method, payload: payload)
         }
 
+        let jsContext = context
         let async: @convention(block) (String, String) -> JSValue = { [weak self] method, payload in
             guard let self else {
-                return JSValue(undefinedIn: self.context)
+                return JSValue(undefinedIn: jsContext)
             }
             return self.handleAsync(method: method, payload: payload)
         }
@@ -256,8 +257,8 @@ final class NativeBridge {
     private func argumentsPayload() -> [String: Any] {
         [
             "queryParameters": environment.arguments.queryParameters,
-            "text": environment.arguments.text ?? NSNull(),
-            "shortcutName": environment.arguments.shortcutName ?? NSNull(),
+            "text": (environment.arguments.text as Any?) ?? NSNull(),
+            "shortcutName": (environment.arguments.shortcutName as Any?) ?? NSNull(),
             "mode": environment.mode.rawValue,
         ]
     }

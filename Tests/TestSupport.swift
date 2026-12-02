@@ -61,7 +61,7 @@ enum TestSupport {
         var messages: [String] {
             lock.lock()
             defer { lock.unlock() }
-            return storage.map(\.1)
+            return storage.map { $0.1 }
         }
 
         var entries: [(LogLevel, String)] {

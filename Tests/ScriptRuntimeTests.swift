@@ -52,7 +52,7 @@ final class ScriptRuntimeTests: XCTestCase {
         console.system('system');
         """)
         XCTAssertEqual(result.outcome, .success)
-        XCTAssertEqual(logs.entries.map(\.0), [.info, .warning, .error, .system])
+        XCTAssertEqual(logs.entries.map { $0.0 }, [.info, .warning, .error, .system])
     }
 
     func testAsyncAwaitCompletes() async {

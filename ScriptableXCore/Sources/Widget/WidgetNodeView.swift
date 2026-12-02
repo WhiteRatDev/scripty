@@ -156,12 +156,12 @@ public struct WidgetNodeView: View {
             .minimumScaleFactor(node.minimumScaleFactor ?? 0.5)
             .frame(
                 maxWidth: .infinity,
-                alignment: node.textAlignment.map(alignment(for:)) ?? .leading
+                alignment: node.alignment.map(alignment(for:)) ?? .leading
             )
     }
 
     private var textAlignment: TextAlignment {
-        switch (node.textAlignment ?? node.alignment)?.lowercased() {
+        switch node.alignment?.lowercased() {
         case "center": return .center
         case "trailing", "right": return .trailing
         default: return .leading

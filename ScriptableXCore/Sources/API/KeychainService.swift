@@ -19,7 +19,10 @@ final class KeychainService: SyncBridgeService {
             try store.set(value, for: key)
             return NSNull()
         case "get":
-            return store.get(try BridgePayload.string(payload, "key")) ?? NSNull()
+            if let value = store.get(try BridgePayload.string(payload, "key")) {
+                return value
+            }
+            return NSNull()
         case "contains":
             return store.get(try BridgePayload.string(payload, "key")) != nil
         case "remove":
