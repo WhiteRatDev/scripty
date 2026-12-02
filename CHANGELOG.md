@@ -134,8 +134,10 @@ unverified.
 - **Synchronous infinite loops cannot be terminated.** JavaScriptCore exposes
   no public interruption API. The run is reported as timed out, but the blocked
   VM/thread is abandoned until the loop exits or the process ends.
-- **CI verification is pending.** The project has not yet been compiled with
-  Xcode or tested on a device from this checkout.
+- **CI covers build, tests and unsigned packaging only.** Run `46833788561`
+  compiled the app and widget and passed XCTest; run `46835055148` produced an
+  inspected unsigned IPA. Device runtime and signed distribution remain
+  unverified.
 - **iOS 16 runtime is not covered by CI.** CI builds for a modern simulator
   runtime; iOS 16.7.15 requires manual device testing.
 - The JavaScript API is a focused subset, not every Scriptable API.
@@ -149,6 +151,9 @@ unverified.
 - Static project validation (`python Tools/validate_project.py`): **passed**, 0 warnings.
 - Swift/JavaScript syntax check (`node Tools/swift_syntax_check.mjs`): **passed**,
   53 Swift files and 1 JavaScript file, 0 warnings.
-- Xcode build: **not run**.
-- XCTest: **not run**.
+- Xcode build (CI run `46833788561`, commit `c0e3bec`): **passed**.
+- XCTest (same CI run): **passed**.
+- Unsigned IPA archive and packaging (CI run `46835055148`): **passed**; artifact
+  downloaded and inspected.
 - Device testing on iPhone 8 Plus / iOS 16.7.15: **not run**.
+- Signed install, TestFlight and App Store: **not done**.
