@@ -12,6 +12,15 @@ XCTest suite, and the `IPA` workflow run `46835055148` produced an inspected
 unsigned IPA. Device runtime on iOS 16.7.15 and signed distribution remain
 unverified.
 
+### Fixed
+
+- The widget could not read scripts when the installed build had no App Group
+  entitlement. The `IPA` workflow now also produces a TrollStore IPA whose app
+  and widget binaries are fake-signed with `group.com.scriptablex.shared`, and
+  the app migrates scripts from the old per-process fallback container on first
+  launch. Settings → About reports the shared-storage state, and the widget
+  states explicitly when the entitlement is missing.
+
 ### Added
 
 #### App and UI

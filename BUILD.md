@@ -326,7 +326,7 @@ Before release:
 
 ## 7. Installing on a device without a Mac
 
-The `IPA` workflow (`.github/workflows/ipa.yml`) builds an **unsigned** IPA on
+The `IPA` workflow (`.github/workflows/ipa.yml`) builds two artifacts on
 GitHub's macOS runners. Run it manually from the Actions tab, or push a tag:
 
 ```bash
@@ -334,20 +334,50 @@ git tag v0.1.0
 git push origin v0.1.0
 ```
 
-It uploads `ScriptableX-<version>-<build>-unsigned.ipa` plus a SHA-256 file.
-Install it with Sideloadly or AltStore on Windows or macOS:
+The `ScriptableX-ipas` artifact contains:
+
+| File | Use |
+| --- | --- |
+| `ScriptableX-<version>-<build>-unsigned.ipa` | Sign locally with Sideloadly, AltStore or Xcode |
+| `ScriptableX-<version>-<build>-trollstore.ipa` | Install with TrollStore / TrollStore Lite |
+| `ipa.sha256` | SHA-256 of both IPAs |
+
+### TrollStore
+
+The TrollStore IPA is fake-signed in CI with `ldid` and embeds the App Group
+entitlement `group.com.scriptablex.shared` in **both** binaries: the app
+(`ScriptableX`) and the widget extension (`ScriptWidgetExtension`). TrollStore
+preserves entitlements that are already present in the Mach-O signature, so
+this build is the one that lets the widget read the app's scripts.
+
+1. Download and unzip `ScriptableX-ipas`.
+2. Open `ScriptableX-<version>-<build>-trollstore.ipa` with TrollStore Lite.
+3. Install, then open the app once so it can create the shared container.
+4. Add the widget. The Settings → About screen should show
+   **Shared Storage: Available**.
+
+If you previously installed the unsigned IPA through TrollStore, replace it
+with the TrollStore build. On first launch the app copies scripts from the old
+per-process fallback container into the shared one, keeping their IDs. If the
+widget still shows an empty state, open Settings → About and check the Shared
+Storage row, then reselect the default widget script.
+
+### Sideloadly / AltStore
+
+Install the unsigned IPA with Sideloadly or AltStore on Windows or macOS:
 
 1. Download and unzip the artifact.
 2. Connect the iPhone and let the tool detect it.
-3. Drop the `.ipa` in, sign in with a free Apple ID, start.
+3. Drop the unsigned `.ipa` in, sign in with a free Apple ID, start.
 4. Trust the developer certificate in Settings → General → VPN & Device
    Management.
 
 Free Apple ID signing limits the install to **7 days** and three apps, and the
 app must be re-signed to keep working. It also does **not** grant the App Groups
 capability, so the widget extension cannot read the shared script container.
-The app itself works; the widget shows its empty state. Widgets require a paid
-Apple Developer account with the App Group enabled for both bundle identifiers.
+The app itself works; the widget reports that shared storage is unavailable.
+Widgets require a paid Apple Developer account with the App Group enabled for
+both bundle identifiers, or a TrollStore build.
 
 Unsigned builds also cannot use push, HealthKit or other entitlement-backed
 features. Do not attach a personal Apple ID to CI secrets unless you accept that
@@ -364,6 +394,14 @@ repository secrets later.
 Confirm `Shared/prelude.js` is in the app target's *Copy Bundle Resources*
 phase (`Tools/validate_project.py` checks this). In tests, confirm it is also in
 the test bundle.
+
+### Widget shows “Shared storage is unavailable”
+
+The extension has no App Group entitlement, so it cannot see the app's scripts.
+This is expected for the unsigned IPA signed with a free Apple ID. Install the
+`-trollstore.ipa` with TrollStore, or sign with a paid account that enables
+`group.com.scriptablex.shared` for both bundle identifiers. Settings → About
+shows the same diagnostic as **Shared Storage**.
 
 ### Widget shows “Create a script and choose it as the default widget script”
 

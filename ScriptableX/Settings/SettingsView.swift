@@ -352,6 +352,19 @@ struct SettingsView: View {
             }
             .listRowBackground(SXTheme.secondaryBackground)
 
+            HStack {
+                Label("Shared Storage", systemImage: "externaldrive.badge.icloud")
+                Spacer()
+                Text(AppGroup.isSharedContainerAvailable ? "Available" : "Unavailable")
+                    .font(.system(size: 12))
+                    .foregroundColor(
+                        AppGroup.isSharedContainerAvailable
+                            ? SXTheme.success
+                            : SXTheme.error
+                    )
+            }
+            .listRowBackground(SXTheme.secondaryBackground)
+
             Button {
                 copyDiagnostics()
             } label: {

@@ -69,7 +69,7 @@ jobs:
             DEVELOPMENT_TEAM="" \
             | tee build/archive.log
 
-      - name: Package IPA
+      - name: Package unsigned IPA
         run: |
           set -euo pipefail
           APP="$ARCHIVE/Products/Applications/ScriptableX.app"
@@ -83,22 +83,58 @@ jobs:
             || { echo "::error::Widget extension missing from the app"; exit 1; }
           test -f "$APP/prelude.js" \
             || { echo "::error::prelude.js missing from the app bundle"; exit 1; }
-          rm -rf build/Payload
-          mkdir -p build/Payload
-          cp -R "$APP" build/Payload/
+          rm -rf build/unsigned
+          mkdir -p build/unsigned/Payload
+          cp -R "$APP" build/unsigned/Payload/
           VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
           BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
           NAME="ScriptableX-${VERSION}-${BUILD}-unsigned.ipa"
-          (cd build && /usr/bin/zip -qry "$NAME" Payload)
-          echo "IPA=$NAME" >> "$GITHUB_ENV"
+          (cd build/unsigned && /usr/bin/zip -qry "$NAME" Payload)
+          mv "build/unsigned/$NAME" build/
+          echo "UNSIGNED_IPA=$NAME" >> "$GITHUB_ENV"
           ls -lh "build/$NAME"
-          shasum -a 256 "build/$NAME" | tee build/ipa.sha256
+          shasum -a 256 "build/$NAME" > build/ipa.sha256
 
-      - name: Upload IPA
+      - name: Package TrollStore IPA
+        run: |
+          set -euo pipefail
+          brew install ldid
+          APP="$ARCHIVE/Products/Applications/ScriptableX.app"
+          APPEX="$APP/PlugIns/ScriptWidgetExtension.appex"
+          test -f "$APP/ScriptableX" \
+            || { echo "::error::App binary missing from the archive"; exit 1; }
+          test -f "$APPEX/ScriptWidgetExtension" \
+            || { echo "::error::Widget binary missing from the archive"; exit 1; }
+          rm -rf build/trollstore
+          mkdir -p build/trollstore/Payload
+          cp -R "$APP" build/trollstore/Payload/
+          TS_APP="build/trollstore/Payload/ScriptableX.app"
+          TS_APPEX="$TS_APP/PlugIns/ScriptWidgetExtension.appex"
+          # TrollStore fake-signs the binary and preserves the entitlements that
+          # are already embedded. Apply the App Group to both processes so they
+          # share one container.
+          ldid -SScriptableX/Resources/ScriptableX.entitlements "$TS_APP/ScriptableX"
+          ldid -SWidgetExtension/Resources/Widget.entitlements "$TS_APPEX/ScriptWidgetExtension"
+          for BINARY in "$TS_APP/ScriptableX" "$TS_APPEX/ScriptWidgetExtension"; do
+            echo "--- entitlements: $BINARY"
+            ldid -e "$BINARY" | tee "build/$(basename "$BINARY").entitlements"
+            grep -q "group.com.scriptablex.shared" "build/$(basename "$BINARY").entitlements" \
+              || { echo "::error::App Group entitlement missing from $BINARY"; exit 1; }
+          done
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          NAME="ScriptableX-${VERSION}-${BUILD}-trollstore.ipa"
+          (cd build/trollstore && /usr/bin/zip -qry "$NAME" Payload)
+          mv "build/trollstore/$NAME" build/
+          echo "TROLLSTORE_IPA=$NAME" >> "$GITHUB_ENV"
+          ls -lh "build/$NAME"
+          shasum -a 256 "build/$NAME" >> build/ipa.sha256
+
+      - name: Upload IPAs
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ScriptableX-unsigned-ipa
+          name: ScriptableX-ipas
           if-no-files-found: error
           path: |
             build/*.ipa

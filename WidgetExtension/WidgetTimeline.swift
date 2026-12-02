@@ -58,6 +58,12 @@ enum WidgetEntryFactory {
 
     static func entry(script: Script?, family: WidgetFamily) async -> ScriptWidgetEntry {
         let settings = SettingsStore.load()
+        guard AppGroup.isSharedContainerAvailable else {
+            return failure(
+                family: family,
+                message: "Shared storage is unavailable. Install a build signed with the App Group entitlement."
+            )
+        }
         let resolved = script ?? WidgetScriptResolver.defaultScript()
         guard let resolved else {
             return failure(
