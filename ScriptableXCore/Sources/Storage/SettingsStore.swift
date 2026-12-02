@@ -10,7 +10,7 @@ public final class SettingsStore: ObservableObject {
         }
     }
 
-    public static let storageKey = "ScriptableX.settings.v1"
+    public nonisolated static let storageKey = "ScriptableX.settings.v1"
 
     private let defaults: UserDefaults
 

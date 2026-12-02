@@ -234,7 +234,7 @@ public final class ScriptStore {
         entry.relPath = newRel
         index.entries[newRel] = entry
         saveIndex()
-        return script(relativePath: newRel, entry: entry)!
+        return self.script(relativePath: newRel, entry: entry)!
     }
 
     @discardableResult
@@ -301,7 +301,7 @@ public final class ScriptStore {
         )
         index.entries[newRel] = entry
         saveIndex()
-        return script(relativePath: newRel, entry: entry)!
+        return self.script(relativePath: newRel, entry: entry)!
     }
 
     public func createFolder(named name: String, in parent: String = "") throws {
