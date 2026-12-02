@@ -5,7 +5,7 @@ import SwiftUI
 import TreeSitterJavaScriptRunestone
 import UIKit
 
-final class EditorBridge: ObservableObject {
+public final class EditorBridge: ObservableObject {
     weak var textView: TextView?
 
     @Published var findToken = 0

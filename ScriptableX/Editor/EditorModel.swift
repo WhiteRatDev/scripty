@@ -135,7 +135,7 @@ public final class EditorModel: ObservableObject {
                 script: script,
                 source: source,
                 arguments: arguments
-            )
+            ).value
             lastResult = result
             if let error = result.error {
                 errorMessage = "\(error.displayTitle): \(error.message)"
