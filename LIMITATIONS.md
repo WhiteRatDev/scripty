@@ -14,8 +14,8 @@ The project is developed on Windows. The Swift sources and project graph are
 checked statically and the JavaScript with `node --check`; `xcodebuild` and
 XCTest only run in GitHub Actions.
 
-**Status:** CI run `46843062628` (commit `f9999a0`) compiled the app and widget
-extension and passed the XCTest suite, and the `IPA` workflow run `46844922426`
+**Status:** CI run `46846646597` (commit `a9995ef`) compiled the app and widget
+extension and passed the XCTest suite, and the `IPA` workflow run `46848934079`
 archived and packaged an unsigned IPA plus a TrollStore IPA with the App Group
 entitlement. See [BUILD.md](BUILD.md) for the inspected artifacts.
 

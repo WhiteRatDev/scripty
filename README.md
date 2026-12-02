@@ -16,8 +16,8 @@ verified; device runtime pending.**
 
 The repository contains the complete app, widget extension, core framework,
 JavaScript prelude, project generator, static validators and XCTest suite.
-GitHub Actions run `46843062628` (commit `f9999a0`) compiled the app and widget
-extension and passed the XCTest suite; the `IPA` workflow run `46844922426`
+GitHub Actions run `46846646597` (commit `a9995ef`) compiled the app and widget
+extension and passed the XCTest suite; the `IPA` workflow run `46848934079`
 produced an inspected unsigned IPA and a TrollStore IPA with the App Group
 entitlement embedded in both binaries. The development machine is Windows, so
 nothing has been run on a physical iPhone. Treat iOS 16.7.15 device behaviour

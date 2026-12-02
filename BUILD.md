@@ -6,15 +6,15 @@ Verified on **2026-12-02** with GitHub Actions:
 
 | Check | Result | Run / commit |
 | --- | --- | --- |
-| Static checks, `xcodebuild build` (iOS Simulator), `xcodebuild test` | success | `46843062628` / `f9999a0` |
-| Unsigned and TrollStore IPA archive, packaging and entitlement check | success | `46844922426` / `f9999a0` |
+| Static checks, `xcodebuild build` (iOS Simulator), `xcodebuild test` | success | `46846646597` / `a9995ef` |
+| Unsigned and TrollStore IPA archive, packaging and entitlement check | success | `46848934079` / `a9995ef` |
 
-Both artifacts were downloaded from run `46844922426` and inspected:
+Both artifacts were downloaded from run `46848934079` and inspected:
 
-- `ScriptableX-0.1.0-1-unsigned.ipa`, 1,439,584 bytes,
-  SHA-256 `e2c9a86ca541e5de210c1deb950773c98be4640644fedd0e7c48c3b5a2e4d9e0`;
-- `ScriptableX-0.1.0-1-trollstore.ipa`, 1,487,787 bytes,
-  SHA-256 `dcae2b0c9b1c8435a46ee8c20af4941984c31300436521de23b61f84b6e1fe94`;
+- `ScriptableX-0.1.0-1-unsigned.ipa`, 1,445,179 bytes,
+  SHA-256 `1595cd77659d6b5433e825288ccb44ad8b9a1115c3127bb7829293c4002eb876`;
+- `ScriptableX-0.1.0-1-trollstore.ipa`, 1,493,564 bytes,
+  SHA-256 `5a74f76d8d3242ba70aa81d49073ec9cdc5775550899bec1510b40821cd8dfb3`;
 - `Payload/ScriptableX.app` with bundle ID `com.scriptablex.app`;
 - `PlugIns/ScriptWidgetExtension.appex` with bundle ID
   `com.scriptablex.app.widget` and extension point
