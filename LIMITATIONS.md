@@ -8,14 +8,19 @@ limitation can be removed with public APIs, it is on the
 
 ## Verification
 
-### 1. No Xcode build or test run from the development checkout
+### 1. CI verifies the build; no local Xcode run
 
-The project is developed on Windows. The Swift sources and project graph have
-been checked statically, and the JavaScript has been checked with `node
---check`, but no `xcodebuild` or XCTest run has been recorded locally.
+The project is developed on Windows. The Swift sources and project graph are
+checked statically and the JavaScript with `node --check`; `xcodebuild` and
+XCTest only run in GitHub Actions.
 
-**Consequence:** treat `0.1.0` as unverified until the GitHub Actions workflow
-is green. Do not claim App Store readiness or device compatibility before then.
+**Status:** CI run `46833788561` (commit `c0e3bec`) compiled the app and widget
+extension and passed the XCTest suite, and the `IPA` workflow run `46835055148`
+archived and packaged an unsigned IPA. See [BUILD.md](BUILD.md) for the
+inspected artifact.
+
+**Consequence:** compilation, unit tests and archive packaging are verified on
+the CI toolchain. Device runtime, signing and App Store readiness are not.
 
 ### 2. CI does not exercise iOS 16 at runtime
 
@@ -27,10 +32,11 @@ iPhone 8 Plus.
 **Consequence:** “compiles for iOS 16” is not the same as “runs correctly on
 iOS 16”.
 
-### 3. No binary release
+### 3. No signed binary release
 
-There is no signed `.ipa`, TestFlight build or App Store listing. Building
-requires Xcode and your own signing identity.
+The `IPA` workflow produces an **unsigned** `.ipa` artifact that must be signed
+locally with Sideloadly, AltStore or Xcode. There is no signed `.ipa`,
+TestFlight build or App Store listing, and no paid-team CI signing configured.
 
 ---
 

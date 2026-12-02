@@ -6,9 +6,11 @@ semantic versioning once it reaches a verified release.
 
 ## [Unreleased — 0.1.0]
 
-Source-complete initial implementation. **No Xcode build or XCTest run has been
-recorded from the development checkout yet; verification happens in GitHub
-Actions after the repository is pushed.**
+Source-complete initial implementation. Verified by GitHub Actions on
+2026-12-02: run `46833788561` built the app and widget extension and passed the
+XCTest suite, and the `IPA` workflow run `46835055148` produced an inspected
+unsigned IPA. Device runtime on iOS 16.7.15 and signed distribution remain
+unverified.
 
 ### Added
 

@@ -11,15 +11,16 @@ endorsed by the makers of Scriptable.
 
 ## Status
 
-**Pre-release `0.1.0` — source-complete, build verification pending.**
+**Pre-release `0.1.0` — CI build, unit tests and unsigned IPA verified;
+device runtime pending.**
 
 The repository contains the complete app, widget extension, core framework,
-JavaScript prelude, project generator, static validators and XCTest suite. The
-Swift code has been reviewed and statically checked, but this checkout has not
-been compiled with Xcode and the XCTest suite has not been executed locally.
-Compilation and tests are wired into GitHub Actions and run on macOS after the
-repository is pushed. Until that workflow is green, treat the project as
-**unverified on a device or simulator**.
+JavaScript prelude, project generator, static validators and XCTest suite.
+GitHub Actions run `46833788561` (commit `c0e3bec`) compiled the app and widget
+extension and passed the XCTest suite; the `IPA` workflow run `46835055148`
+produced an inspected unsigned IPA. The development machine is Windows, so
+nothing has been run on a physical iPhone. Treat iOS 16.7.15 device behaviour
+as **unverified** until the reference iPhone 8 Plus is tested.
 
 See [BUILD.md](BUILD.md) for the exact verification path and
 [LIMITATIONS.md](LIMITATIONS.md) for known gaps.
