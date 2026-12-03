@@ -750,9 +750,25 @@
 
   // ---------------------------------------------------------------- FileManager
 
+  let cachedDocumentsPath;
+
+  function documentsPath() {
+    if (cachedDocumentsPath === undefined) {
+      cachedDocumentsPath = sync('fm', 'documentsPath', {});
+    }
+    return cachedDocumentsPath;
+  }
+
   const FileManager = {
-    documentsDirectory: function () {
-      return sync('fm', 'documentsPath', {});
+    documentsDirectory: documentsPath,
+    iCloud: function () {
+      // Scriptable X has a single sandbox, so both storage locations
+      // resolve to the same manager. This keeps scripts written for
+      // Scriptable working without a separate iCloud container.
+      return FileManager;
+    },
+    local: function () {
+      return FileManager;
     },
     readString: function (path) {
       return sync('fm', 'readString', { path: path });
@@ -777,6 +793,17 @@
     },
     fileExists: function (path) {
       return sync('fm', 'exists', { path: path });
+    },
+    isFileDownloaded: function (path) {
+      // Everything in the app sandbox is local.
+      return FileManager.fileExists(path);
+    },
+    isFileStoredIniCloud: function () {
+      return false;
+    },
+    async downloadFileFromiCloud(path) {
+      // The sandbox is local; there is nothing to download.
+      return;
     },
     isDirectory: function (path) {
       return sync('fm', 'isDirectory', { path: path });
@@ -814,11 +841,18 @@
       return value === null ? null : new Date(value);
     },
     joinPath: function () {
-      const parts = Array.prototype.slice.call(arguments);
+      const docs = String(documentsPath() || '').replace(/^\/+|\/+$/g, '');
+      const parts = Array.prototype.slice.call(arguments).map(function (part) {
+        return String(part).replace(/^\/+|\/+$/g, '');
+      });
+      if (docs && parts.length > 0) {
+        if (parts[0] === docs) {
+          parts[0] = '';
+        } else if (parts[0].indexOf(docs + '/') === 0) {
+          parts[0] = parts[0].slice(docs.length + 1);
+        }
+      }
       return parts
-        .map(function (part) {
-          return String(part).replace(/^\/+|\/+$/g, '');
-        })
         .filter(function (part) {
           return part.length > 0;
         })

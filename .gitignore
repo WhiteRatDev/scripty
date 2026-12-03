@@ -26,3 +26,6 @@ Tools/out/
 
 # Local secrets
 Config/Local.xcconfig
+
+# Local widget experiments (not part of the app)
+1/

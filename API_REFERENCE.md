@@ -17,8 +17,9 @@ drop-in implementation of every Scriptable API. Unsupported APIs are listed in
 - Dates returned from native code are JavaScript `Date` objects where the
   wrapper converts them; otherwise they are ISO-8601 strings.
 - Binary data is Base64 unless a method explicitly returns a data URL.
-- All file paths are **relative to the shared Documents directory**, except the
-  string returned by `FileManager.documentsDirectory()`.
+- All file paths are **relative to the shared Documents directory**. The absolute
+  string returned by `FileManager.documentsDirectory()` is accepted by
+  `joinPath()` and stripped back to a relative path.
 - Distances are points, durations are seconds, and colours are strings.
 
 ### Error shape
@@ -211,10 +212,15 @@ console.log(FileManager.fileExists(path)); // true
 
 | Member | Description |
 | --- | --- |
-| `FileManager.documentsDirectory()` | Absolute sandbox path, for display/diagnostics only. You cannot pass it back as a path. |
-| `FileManager.joinPath(...parts)` | Joins parts with `/`, trimming leading/trailing slashes |
+| `FileManager.documentsDirectory()` | Absolute sandbox path. `joinPath` strips this prefix, so the usual Scriptable pattern works. |
+| `FileManager.joinPath(...parts)` | Joins parts with `/`, trimming leading/trailing slashes and the sandbox prefix |
 | `FileManager.listDirectory(path)` | Array of names |
 | `FileManager.listDirectoryDetailed(path)` | Array of `{ name, path, isDirectory }` |
+| `FileManager.iCloud()` | Returns the sandbox manager; Scriptable X has one storage location |
+| `FileManager.local()` | Returns the sandbox manager |
+| `FileManager.isFileDownloaded(path)` | `boolean`; same as `fileExists(path)` |
+| `FileManager.isFileStoredIniCloud(path)` | Always `false` |
+| `FileManager.downloadFileFromiCloud(path)` | Resolved promise; files are already local |
 
 Hidden entries (names starting with `.`) are omitted from directory listings. An
 empty path refers to the sandbox root.

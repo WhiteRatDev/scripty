@@ -183,10 +183,12 @@ Other native payloads may expose ISO strings. Parse with `new Date(value)`.
 
 ### 20. File paths are relative only
 
-`FileManager.documentsDirectory()` returns an absolute path for display, but
-passing it back is rejected as an absolute path. All operations accept paths
-relative to the shared Documents directory. There is no access to iCloud Drive,
-the app bundle, or arbitrary security-scoped URLs.
+`FileManager.documentsDirectory()` returns an absolute path.
+`joinPath(documentsDirectory(), name)` strips the sandbox prefix, so the common
+Scriptable pattern works. All operations accept paths relative to the shared
+Documents directory. `FileManager.iCloud()` and `FileManager.local()` both
+return the same manager because Scriptable X has a single sandbox. There is no
+access to iCloud Drive, the app bundle, or arbitrary security-scoped URLs.
 
 ### 21. Hidden files are invisible
 

@@ -162,6 +162,22 @@ final class ScriptRuntimeTests: XCTestCase {
         XCTAssertEqual(logs.messages.first, "")
     }
 
+    func testFileManagerMatchesScriptableStorageAPI() async {
+        let (result, logs) = await run("""
+        const fm = FileManager.iCloud();
+        console.log(fm === FileManager);
+        console.log(FileManager.local() === FileManager);
+        console.log(fm.joinPath(fm.documentsDirectory(), 'lessons.json'));
+        console.log(FileManager.isFileDownloaded('__sx_missing__.json'));
+        console.log(FileManager.isFileStoredIniCloud('__sx_missing__.json'));
+        """)
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(
+            logs.messages,
+            ["true", "true", "lessons.json", "false", "false"]
+        )
+    }
+
     func testBase64HelpersRoundTrip() async {
         let (result, logs) = await run("""
         const encoded = btoa('Scriptable X');
