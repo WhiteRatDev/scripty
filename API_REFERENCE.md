@@ -704,8 +704,8 @@ widget.spacing = 8;
 
 Defaults: background `#171A21`, padding `12`, vertical layout. Set
 `widget.refreshAfterDate = new Date(...)` to request an earlier timeline
-refresh. The host ignores requests less than 60 seconds in the future and never
-schedules later than the configured refresh interval.
+refresh. Requests sooner than 60 seconds are clamped to 60 seconds, and the
+host never schedules later than the configured refresh interval.
 
 ### Widget size
 
