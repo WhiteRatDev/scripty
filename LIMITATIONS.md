@@ -98,8 +98,9 @@ iOS 16.
 
 The configured refresh interval is passed to `Timeline(entries:policy:.after)`.
 WidgetKit may delay or skip refreshes based on battery, usage, Low Power Mode
-and system policy. `refreshAfterDate` values less than 60 seconds in the future
-are ignored, and the app never requests later than the configured interval.
+and system policy. `refreshAfterDate` requests sooner than 60 seconds are
+clamped to 60 seconds, and the app never requests later than the configured
+interval.
 
 `Widget.reloadAllTimelines()` / `Widget.reloadTimelines(kind)` ask WidgetKit for
 an earlier rebuild, but the system still applies its own throttling, so neither

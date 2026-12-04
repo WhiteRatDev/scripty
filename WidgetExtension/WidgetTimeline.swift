@@ -96,16 +96,11 @@ enum WidgetEntryFactory {
         spec: WidgetSpec,
         settings: AppSettings
     ) -> Date {
-        let interval = TimeInterval(max(15, settings.widgetRefreshMinutes) * 60)
-        let scheduled = now.addingTimeInterval(interval)
-        guard let requested = spec.refreshAfter else {
-            return scheduled
-        }
-        let earliest = now.addingTimeInterval(60)
-        guard requested > earliest else {
-            return scheduled
-        }
-        return min(requested, scheduled)
+        WidgetRefreshPolicy.nextDate(
+            now: now,
+            requested: spec.refreshAfter,
+            intervalMinutes: settings.widgetRefreshMinutes
+        )
     }
 }
 

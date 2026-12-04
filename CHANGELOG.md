@@ -18,6 +18,9 @@ unverified.
 - `PathGuard` compares normalised paths instead of resolving symlinks, so a
   directory root such as the App Group `Documents` URL no longer rejects every
   relative path with “The path escapes the script directory.”
+- `widget.refreshAfterDate` requests just inside the 60-second window are
+  clamped to 60 seconds instead of being discarded and falling back to the
+  configured interval.
 - The widget could not read scripts when the installed build had no App Group
   entitlement. The `IPA` workflow now also produces a TrollStore IPA whose app
   and widget binaries are fake-signed with `group.com.scriptablex.shared`, and

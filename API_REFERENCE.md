@@ -724,8 +724,8 @@ Script.setWidget(widget);
 ```
 
 WidgetKit treats this as the earliest time it may rebuild the timeline. The
-host ignores values less than 60 seconds in the future and never schedules later
-than the configured refresh interval. iOS may delay the actual refresh.
+host clamps requests sooner than 60 seconds to 60 seconds and never schedules
+later than the configured refresh interval. iOS may delay the actual refresh.
 
 To request an immediate rebuild, call:
 

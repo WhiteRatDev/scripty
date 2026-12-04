@@ -143,6 +143,29 @@ public enum WidgetSize: String, CaseIterable, Codable, Identifiable, Sendable {
     }
 }
 
+public enum WidgetRefreshPolicy {
+    /// Resolves the next timeline refresh.
+    ///
+    /// A script usually sets `refreshAfterDate` near the start of its run, so
+    /// by the time the timeline provider finishes the script the requested
+    /// date can be a few milliseconds inside the 60-second window. Treat that
+    /// as "as soon as allowed" instead of discarding it and falling back to the
+    /// configured interval.
+    public static func nextDate(
+        now: Date,
+        requested: Date?,
+        intervalMinutes: Int
+    ) -> Date {
+        let interval = TimeInterval(max(15, intervalMinutes) * 60)
+        let scheduled = now.addingTimeInterval(interval)
+        guard let requested, requested > now else {
+            return scheduled
+        }
+        let earliest = now.addingTimeInterval(60)
+        return min(max(requested, earliest), scheduled)
+    }
+}
+
 public enum WidgetSpecCodec {
     public static func decode(_ json: String) throws -> WidgetSpec {
         guard let data = json.data(using: .utf8) else {
