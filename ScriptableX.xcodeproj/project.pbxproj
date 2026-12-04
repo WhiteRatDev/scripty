@@ -63,6 +63,7 @@
 		8A1A5CA6F1B30FEDE5B30264 /* WidgetModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = B83B8FE9551305EE202C227A; };
 		6A0D9E3AB6DC00ABA3063E1D /* WidgetNodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99B9958263B0DF41A3252C7; };
 		B9E7A6F79EEECB6DBD74510A /* WidgetPlaceholder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79B5C037289DB3D00D5A25CE; };
+		9F27F96770CF1CD58CD9663D /* WidgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB8A9BFAB306562BBD72500A; };
 		072D074F876F867449141376 /* WidgetSpecCodecTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCC29B0F1EB2BADA7391C249; };
 		FC82E5FFF0E2468B33C39923 /* WidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2DF8623F343F162E0E1838E; };
 		D0E9AB156BF8E597F45291B5 /* WidgetsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E286F507E0BF55B1C49D5B; };
@@ -140,6 +141,7 @@
 		B83B8FE9551305EE202C227A /* WidgetModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptableXCore/Sources/Models/WidgetModels.swift; sourceTree = "<group>"; };
 		B99B9958263B0DF41A3252C7 /* WidgetNodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptableXCore/Sources/Widget/WidgetNodeView.swift; sourceTree = "<group>"; };
 		79B5C037289DB3D00D5A25CE /* WidgetPlaceholder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetExtension/WidgetPlaceholder.swift; sourceTree = "<group>"; };
+		FB8A9BFAB306562BBD72500A /* WidgetService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptableXCore/Sources/API/WidgetService.swift; sourceTree = "<group>"; };
 		FCC29B0F1EB2BADA7391C249 /* WidgetSpecCodecTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/WidgetSpecCodecTests.swift; sourceTree = "<group>"; };
 		B2DF8623F343F162E0E1838E /* WidgetTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetExtension/WidgetTimeline.swift; sourceTree = "<group>"; };
 		B7E286F507E0BF55B1C49D5B /* WidgetsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptableX/Widgets/WidgetsView.swift; sourceTree = "<group>"; };
@@ -312,6 +314,7 @@
 				EADE7F1982545821DD808291 /* RemindersService.swift */,
 				5D72D0EE8479C53A687C236F /* RequestService.swift */,
 				425A48EC8E3718B626017865 /* ServiceSupport.swift */,
+				FB8A9BFAB306562BBD72500A /* WidgetService.swift */,
 			);
 			name = API;
 			sourceTree = "<group>";
@@ -528,6 +531,7 @@
 				72237FEBFC0DE1B16542EBF0 /* RemindersService.swift in Sources */,
 				83CF682A0BE7933B8AD40774 /* RequestService.swift in Sources */,
 				01675655A45F9571DE2BA2BE /* ServiceSupport.swift in Sources */,
+				9F27F96770CF1CD58CD9663D /* WidgetService.swift in Sources */,
 				FE3742FB4673F331BB04E7F0 /* NativeBridge.swift in Sources */,
 				A6CA5E84896EA7153D7E1A03 /* RuntimeSupport.swift in Sources */,
 				1BC6CF0872234088F99787B8 /* ScriptRunner.swift in Sources */,

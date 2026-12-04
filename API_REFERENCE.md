@@ -9,9 +9,9 @@ drop-in implementation of every Scriptable API. Unsupported APIs are listed in
 
 ## Conventions
 
-- All API objects are globals: `console`, `Script`, `Request`, `FileManager`,
-  `Pasteboard`, `Keychain`, `Device`, `Notification`, `Location`, `Calendar`,
-  `Reminders`, `Photos`, and the widget classes.
+- All API objects are globals: `console`, `Script`, `Widget`, `Request`,
+  `FileManager`, `Pasteboard`, `Keychain`, `Device`, `Notification`, `Location`,
+  `Calendar`, `Reminders`, `Photos`, and the widget classes.
 - Synchronous APIs throw a JavaScript `Error` on failure.
 - Asynchronous APIs return a promise and reject with an `Error` on failure.
 - Dates returned from native code are JavaScript `Date` objects where the
@@ -712,6 +712,35 @@ schedules later than the configured refresh interval.
 The same widget tree renders in every family. The preview and the extension use
 the available space; `Spacer` absorbs leftover room. Use `lineLimit` and
 `minimumScaleFactor` when text must fit a small family.
+
+### Refreshing widgets
+
+Timed updates use `widget.refreshAfterDate`:
+
+```js
+const widget = new ListWidget();
+widget.refreshAfterDate = new Date(Date.now() + 60 * 1000);
+Script.setWidget(widget);
+```
+
+WidgetKit treats this as the earliest time it may rebuild the timeline. The
+host ignores values less than 60 seconds in the future and never schedules later
+than the configured refresh interval. iOS may delay the actual refresh.
+
+To request an immediate rebuild, call:
+
+```js
+Widget.reloadAllTimelines();
+Widget.reloadTimelines("ScriptableXWidget"); // optional kind
+```
+
+Running a script in the app or from a shortcut also reloads timelines when the
+script calls `Script.setWidget()`. Calls made while the script is running inside
+the widget extension are ignored to avoid a reload loop.
+
+> `Widget.reloadAllTimelines()` is a Scriptable X extension. It maps to
+> `WidgetCenter.shared.reloadAllTimelines()`; WidgetKit still applies its own
+> throttling.
 
 ---
 

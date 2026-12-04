@@ -15,6 +15,9 @@ unverified.
 
 ### Fixed
 
+- `PathGuard` compares normalised paths instead of resolving symlinks, so a
+  directory root such as the App Group `Documents` URL no longer rejects every
+  relative path with “The path escapes the script directory.”
 - The widget could not read scripts when the installed build had no App Group
   entitlement. The `IPA` workflow now also produces a TrollStore IPA whose app
   and widget binaries are fake-signed with `group.com.scriptablex.shared`, and
@@ -26,6 +29,9 @@ unverified.
 
 #### App and UI
 
+- `Widget.reloadAllTimelines()` and `Widget.reloadTimelines(kind)` for manual
+  WidgetKit reloads. Running a script in the app or a shortcut also reloads
+  timelines after `Script.setWidget()`.
 - Native SwiftUI app with five tabs: Scripts, Editor, Widgets, Console and
   Settings.
 - Dark-first design system (`#0D0F14`, `#171A21`, `#8B7CFF`, `#FFFFFF` /

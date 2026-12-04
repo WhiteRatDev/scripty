@@ -101,6 +101,12 @@ WidgetKit may delay or skip refreshes based on battery, usage, Low Power Mode
 and system policy. `refreshAfterDate` values less than 60 seconds in the future
 are ignored, and the app never requests later than the configured interval.
 
+`Widget.reloadAllTimelines()` / `Widget.reloadTimelines(kind)` ask WidgetKit for
+an earlier rebuild, but the system still applies its own throttling, so neither
+call guarantees an immediate home-screen update. Calls from inside the widget
+extension are ignored to avoid a reload loop. Running a widget script in the app
+or a shortcut reloads timelines automatically after `Script.setWidget()`.
+
 ### 10. Widget scripts cannot prompt or pick
 
 Widget extensions cannot present permission prompts or the photo picker.

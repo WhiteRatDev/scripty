@@ -148,6 +148,7 @@ final class ScriptRuntimeTests: XCTestCase {
           Calendar,
           Reminders,
           Photos,
+          Widget,
           btoa,
           atob,
           setWidget: Script.setWidget,
@@ -160,6 +161,28 @@ final class ScriptRuntimeTests: XCTestCase {
         """)
         XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(logs.messages.first, "")
+    }
+
+    func testWidgetReloadAPI() async {
+        let (result, logs) = await run("""
+        console.log(typeof Widget.reloadAllTimelines);
+        console.log(typeof Widget.reloadTimelines);
+        Widget.reloadAllTimelines();
+        Widget.reloadTimelines('ScriptableXWidget');
+        Widget.reloadTimelines();
+        console.log('ok');
+        """, mode: .app)
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(logs.messages, ["function", "function", "ok"])
+    }
+
+    func testWidgetReloadIsIgnoredInsideWidgetRuntime() async {
+        let (result, logs) = await run("""
+        Widget.reloadAllTimelines();
+        console.log('ok');
+        """, mode: .widget)
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(logs.messages, ["ok"])
     }
 
     func testFileManagerMatchesScriptableStorageAPI() async {

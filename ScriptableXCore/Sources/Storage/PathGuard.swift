@@ -40,12 +40,28 @@ public enum PathGuard {
         let candidate = root
             .appendingPathComponent(normalised)
             .standardizedFileURL
-        let rootPath = root.standardizedFileURL.resolvingSymlinksInPath().path
-        let candidatePath = candidate.resolvingSymlinksInPath().path
-        guard candidatePath == rootPath || candidatePath.hasPrefix(rootPath + "/") else {
+        let rootPath = canonicalPath(root)
+        let candidatePath = canonicalPath(candidate)
+        let insideRoot = rootPath == "/"
+            ? candidatePath.hasPrefix("/")
+            : candidatePath == rootPath || candidatePath.hasPrefix(rootPath + "/")
+        guard insideRoot else {
             throw PathGuardError.outsideRoot
         }
         return candidate
+    }
+
+    /// A directory URL keeps its trailing slash through URL normalisation on
+    /// some OS versions, which used to turn the containment check into
+    /// `prefix + "//"` and reject every relative path on device. Lexical
+    /// normalisation also avoids `/var` vs `/private/var` mismatches between
+    /// the root and the candidate.
+    private static func canonicalPath(_ url: URL) -> String {
+        var path = url.standardizedFileURL.path
+        while path.count > 1 && path.hasSuffix("/") {
+            path.removeLast()
+        }
+        return path
     }
 
     public static func validate(scriptName: String) throws -> String {

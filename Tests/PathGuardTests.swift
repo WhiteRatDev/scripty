@@ -21,6 +21,21 @@ final class PathGuardTests: XCTestCase {
         XCTAssertTrue(url.path.hasPrefix(root.path))
     }
 
+    func testResolvesInsideDirectoryRootWithTrailingSlash() throws {
+        // App Group roots are directory URLs. Directory URLs may keep a
+        // trailing slash, so containment must compare normalised paths.
+        let directoryRoot = URL(fileURLWithPath: root.path, isDirectory: true)
+        let url = try PathGuard.resolve("lessons.json", within: directoryRoot)
+        XCTAssertEqual(url.lastPathComponent, "lessons.json")
+        XCTAssertEqual(url.deletingLastPathComponent().path, root.path)
+    }
+
+    func testResolvesInsideSharedDocumentsDirectory() throws {
+        let url = try PathGuard.resolve("lessons.json", within: AppGroup.documentsURL)
+        XCTAssertEqual(url.lastPathComponent, "lessons.json")
+        XCTAssertEqual(url.deletingLastPathComponent().path, AppGroup.documentsURL.path)
+    }
+
     func testEmptyPathIsRejected() {
         XCTAssertThrowsError(try PathGuard.resolve("   ", within: root)) { error in
             XCTAssertEqual(error as? PathGuardError, .emptyPath)

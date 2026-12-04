@@ -218,6 +218,21 @@
   };
   globalThis.Script = Script;
 
+  // ---------------------------------------------------------------- Widget
+
+  // Timed updates: set `widget.refreshAfterDate`. iOS treats it as the
+  // earliest moment it may rebuild the timeline; the app refresh interval and
+  // system policy can delay it. These calls ask WidgetKit to reload now.
+  const Widget = {
+    reloadAllTimelines: function () {
+      sync('widget', 'reloadAllTimelines', {});
+    },
+    reloadTimelines: function (kind) {
+      sync('widget', 'reloadTimelines', { kind: kind });
+    },
+  };
+  globalThis.Widget = Widget;
+
   // ---------------------------------------------------------------- widgets
 
   class Size {

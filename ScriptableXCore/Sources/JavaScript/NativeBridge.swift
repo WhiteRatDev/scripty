@@ -1,6 +1,7 @@
 import Foundation
 import JavaScriptCore
 import UIKit
+import WidgetKit
 
 protocol SyncBridgeService: AnyObject {
     func handle(_ op: String, _ payload: [String: Any]) throws -> Any?
@@ -36,6 +37,7 @@ final class NativeBridge {
     private let calendarService: CalendarService
     private let remindersService: RemindersService
     private let photosService: PhotosService
+    private let widgetService: WidgetService
 
     private var syncServices: [String: SyncBridgeService] = [:]
     private var asyncServices: [String: AsyncBridgeService] = [:]
@@ -58,12 +60,14 @@ final class NativeBridge {
         calendarService = CalendarService(environment: environment)
         remindersService = RemindersService(environment: environment)
         photosService = PhotosService(environment: environment)
+        widgetService = WidgetService(environment: environment)
 
         syncServices = [
             "fm": fileService,
             "device": deviceService,
             "keychain": keychainService,
             "pasteboard": pasteboardService,
+            "widget": widgetService,
         ]
         asyncServices = [
             "request": requestService,
@@ -148,7 +152,7 @@ final class NativeBridge {
         do {
             let value: Any?
             switch method {
-            case "fm", "device", "keychain", "pasteboard":
+            case "fm", "device", "keychain", "pasteboard", "widget":
                 guard let service = syncServices[method] else {
                     throw ScriptError(name: "BridgeError", message: "Unknown native method “\(method)”.")
                 }
@@ -246,6 +250,9 @@ final class NativeBridge {
             var spec = try WidgetSpecCodec.decode(json)
             spec.updatedAt = Date()
             environment.widgetSpec = spec
+            if environment.mode == .app || environment.mode == .shortcut {
+                WidgetCenter.shared.reloadAllTimelines()
+            }
         } catch {
             environment.widgetSpec = .failure(
                 scriptName: environment.script.name,
