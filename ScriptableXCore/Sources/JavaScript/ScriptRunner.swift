@@ -100,11 +100,12 @@ public enum WidgetScriptRunner {
     public static func makeSpec(
         script: Script,
         source: String,
-        settings: AppSettings
+        settings: AppSettings,
+        mode: RuntimeMode = .widget
     ) async -> WidgetSpec {
         let environment = RuntimeEnvironment(
             script: script,
-            mode: .widget,
+            mode: mode,
             settings: settings
         )
         environment.userSource = source

@@ -65,7 +65,11 @@ unverified.
 - Structured `ScriptError` with name, message, stack, line and column.
 - Cooperative cancellation, run timeout, abandoned-VM handling and a runtime
   registry for pending promises.
-- Separate app, shortcut and widget runtime modes with interactive-UI gating.
+- Separate app, shortcut, widget and preview runtime modes with interactive-UI gating.
+- `config` global with `runsInWidget`, `runsInApp`, `runsInShortcut` and
+  `runsInPreview`, so scripts can branch on where they run. The in-app widget
+  preview now uses its own `.preview` mode instead of masquerading as a placed
+  widget, and preview runs no longer trigger WidgetKit reloads.
 
 #### Native APIs
 

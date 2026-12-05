@@ -149,6 +149,7 @@ final class ScriptRuntimeTests: XCTestCase {
           Reminders,
           Photos,
           Widget,
+          config,
           btoa,
           atob,
           setWidget: Script.setWidget,
@@ -181,6 +182,35 @@ final class ScriptRuntimeTests: XCTestCase {
         Widget.reloadAllTimelines();
         console.log('ok');
         """, mode: .widget)
+        XCTAssertEqual(result.outcome, .success)
+        XCTAssertEqual(logs.messages, ["ok"])
+    }
+
+    func testConfigReportsRuntimeMode() async {
+        let (appResult, appLogs) = await run("""
+        console.log(config.runsInApp, config.runsInWidget, config.runsInPreview);
+        """, mode: .app)
+        XCTAssertEqual(appResult.outcome, .success)
+        XCTAssertEqual(appLogs.messages, ["true false false"])
+
+        let (widgetResult, widgetLogs) = await run("""
+        console.log(config.runsInWidget, config.runsInApp, config.runsInPreview);
+        """, mode: .widget)
+        XCTAssertEqual(widgetResult.outcome, .success)
+        XCTAssertEqual(widgetLogs.messages, ["true false false"])
+
+        let (previewResult, previewLogs) = await run("""
+        console.log(config.runsInPreview, config.runsInWidget, config.runsInApp);
+        """, mode: .preview)
+        XCTAssertEqual(previewResult.outcome, .success)
+        XCTAssertEqual(previewLogs.messages, ["true false false"])
+    }
+
+    func testWidgetReloadIsIgnoredInsidePreviewRuntime() async {
+        let (result, logs) = await run("""
+        Widget.reloadAllTimelines();
+        console.log('ok');
+        """, mode: .preview)
         XCTAssertEqual(result.outcome, .success)
         XCTAssertEqual(logs.messages, ["ok"])
     }

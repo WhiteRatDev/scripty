@@ -17,8 +17,9 @@ final class WidgetService: SyncBridgeService {
     func handle(_ op: String, _ payload: [String: Any]) throws -> Any? {
         // A timeline run that asks for another reload would schedule itself in
         // a loop. Scripts that run inside the widget extension can still set
-        // `refreshAfterDate`; reload calls are ignored there.
-        guard environment.mode != .widget else {
+        // `refreshAfterDate`; reload calls are ignored there. The in-app
+        // preview is also a widget-shaped run, so it must not trigger reloads.
+        guard environment.mode != .widget, environment.mode != .preview else {
             return NSNull()
         }
         switch op {

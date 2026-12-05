@@ -189,6 +189,18 @@
   });
   globalThis.args = args;
 
+  // ---------------------------------------------------------------- config
+
+  // Scriptable scripts branch on where they run. `preview` is the in-app
+  // widget gallery; only a placed home-screen widget reports `runsInWidget`.
+  const config = {
+    runsInWidget: meta.mode === 'widget',
+    runsInApp: meta.mode === 'app',
+    runsInShortcut: meta.mode === 'shortcut',
+    runsInPreview: meta.mode === 'preview',
+  };
+  globalThis.config = config;
+
   // ---------------------------------------------------------------- Script
 
   const Script = {

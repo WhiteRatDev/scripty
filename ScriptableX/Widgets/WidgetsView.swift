@@ -449,7 +449,8 @@ struct WidgetsView: View {
         let result = await WidgetScriptRunner.makeSpec(
             script: script,
             source: source,
-            settings: settings.settings
+            settings: settings.settings,
+            mode: .preview
         )
         guard !Task.isCancelled else { return }
         spec = result
