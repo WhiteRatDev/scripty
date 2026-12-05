@@ -36,6 +36,20 @@ final class PathGuardTests: XCTestCase {
         XCTAssertEqual(url.deletingLastPathComponent().path, AppGroup.documentsURL.path)
     }
 
+    func testResolvesInsideRootWithSpacesAndTrailingSlash() throws {
+        // Application Support contains a space and directory URLs may keep a
+        // trailing slash. Resolution must not depend on comparing path strings.
+        let spaced = root.appendingPathComponent("Application Support", isDirectory: true)
+        try FileManager.default.createDirectory(at: spaced, withIntermediateDirectories: true)
+        let directoryRoot = URL(fileURLWithPath: spaced.path, isDirectory: true)
+        let url = try PathGuard.resolve("refresh-demo-state.json", within: directoryRoot)
+        XCTAssertEqual(url.lastPathComponent, "refresh-demo-state.json")
+        XCTAssertEqual(
+            url.deletingLastPathComponent().standardizedFileURL.path,
+            spaced.standardizedFileURL.path
+        )
+    }
+
     func testEmptyPathIsRejected() {
         XCTAssertThrowsError(try PathGuard.resolve("   ", within: root)) { error in
             XCTAssertEqual(error as? PathGuardError, .emptyPath)

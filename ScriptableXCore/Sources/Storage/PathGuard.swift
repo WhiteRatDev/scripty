@@ -37,31 +37,34 @@ public enum PathGuard {
         // Windows-style separators are not meaningful on iOS but accepting
         // them would create surprising shadow paths, so normalise first.
         let normalised = trimmed.replacingOccurrences(of: "\\", with: "/")
-        let candidate = root
-            .appendingPathComponent(normalised)
-            .standardizedFileURL
-        let rootPath = canonicalPath(root)
-        let candidatePath = canonicalPath(candidate)
-        let insideRoot = rootPath == "/"
-            ? candidatePath.hasPrefix("/")
-            : candidatePath == rootPath || candidatePath.hasPrefix(rootPath + "/")
-        guard insideRoot else {
-            throw PathGuardError.outsideRoot
+
+        // Resolve components lexically instead of comparing path strings.
+        // On device the app-group root and the URL built from it can disagree
+        // on `/var` vs `/private/var` or keep a trailing slash, which made a
+        // prefix check reject valid relative paths such as
+        // `refresh-demo-state.json`. Walking the components keeps the result
+        // anchored to `root` by construction and still rejects escapes.
+        var components: [String] = []
+        for rawComponent in normalised.split(separator: "/", omittingEmptySubsequences: true) {
+            let component = String(rawComponent)
+            if component == "." {
+                continue
+            }
+            if component == ".." {
+                guard !components.isEmpty else {
+                    throw PathGuardError.outsideRoot
+                }
+                components.removeLast()
+                continue
+            }
+            components.append(component)
+        }
+
+        var candidate = root
+        for component in components {
+            candidate.appendPathComponent(component)
         }
         return candidate
-    }
-
-    /// A directory URL keeps its trailing slash through URL normalisation on
-    /// some OS versions, which used to turn the containment check into
-    /// `prefix + "//"` and reject every relative path on device. Lexical
-    /// normalisation also avoids `/var` vs `/private/var` mismatches between
-    /// the root and the candidate.
-    private static func canonicalPath(_ url: URL) -> String {
-        var path = url.standardizedFileURL.path
-        while path.count > 1 && path.hasSuffix("/") {
-            path.removeLast()
-        }
-        return path
     }
 
     public static func validate(scriptName: String) throws -> String {

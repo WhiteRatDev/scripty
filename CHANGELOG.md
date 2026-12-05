@@ -15,8 +15,10 @@ unverified.
 
 ### Fixed
 
-- `PathGuard` compares normalised paths instead of resolving symlinks, so a
-  directory root such as the App Group `Documents` URL no longer rejects every
+- `PathGuard` now resolves paths component by component and anchors the result
+  to the root instead of comparing path strings. This fixes the widget on device
+  where the App Group `Documents` URL and the candidate URL disagree on
+  `/var` vs `/private/var` or keep a trailing slash, which used to reject every
   relative path with “The path escapes the script directory.”
 - `widget.refreshAfterDate` requests just inside the 60-second window are
   clamped to 60 seconds instead of being discarded and falling back to the
