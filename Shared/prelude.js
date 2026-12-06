@@ -646,6 +646,10 @@
     constructor() {
       super();
       this.refreshAfterDate = undefined;
+      // Optional precomputed states: [{ date: Date, widget: ListWidget }].
+      // WidgetKit renders each entry at its date without waking the extension,
+      // which is the only way a lesson boundary can appear exactly on time.
+      this.timeline = undefined;
       this.backgroundColor = new Color('#171A21');
       this.padding = 12;
     }
@@ -666,6 +670,22 @@
       const refresh = optionalIso(this.refreshAfterDate);
       if (refresh) {
         spec.refreshAfter = refresh;
+      }
+      if (Array.isArray(this.timeline) && this.timeline.length) {
+        const entries = [];
+        for (const entry of this.timeline) {
+          if (!entry || !entry.date || !entry.widget) continue;
+          if (typeof entry.widget.__node !== 'function') continue;
+          const date = optionalIso(entry.date);
+          if (!date) continue;
+          entries.push({ date: date, root: entry.widget.__node() });
+        }
+        if (entries.length) {
+          entries.sort(function (a, b) {
+            return new Date(a.date).getTime() - new Date(b.date).getTime();
+          });
+          spec.timeline = entries;
+        }
       }
       return spec;
     }

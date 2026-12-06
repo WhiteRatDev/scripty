@@ -364,13 +364,18 @@ WidgetNodeView (recursive SwiftUI renderer)
 - The prelude flattens widget objects into a `WidgetNode` tree: `list`, `stack`,
   `text`, `image`, `spacer`, `date`.
 - `WidgetSpec` also carries script ID/name, an optional `refreshAfter` date, an
-  optional error and an update timestamp.
+  optional `timeline` of precomputed future states, an optional error and an
+  update timestamp.
 - If a widget script throws before calling `Script.setWidget()`, the runner
   returns `WidgetSpec.failure` and the widget shows an error card instead of
   crashing.
 - `WidgetEntryFactory.nextRefresh` asks for the configured interval, honours
   `refreshAfterDate` only when it is at least 60 seconds in the future, and
   never asks for more than the configured interval.
+- `WidgetTimelineExpansion` drops past entries, sorts the rest, removes duplicate
+  dates and keeps at most 24. The provider emits one `ScriptWidgetEntry` per
+  entry and uses `.atEnd` when there is more than one, so the system renders
+  known future states without waking the extension.
 - Images accept `data:image/...;base64,...`, `base64:...`, relative paths in
   the shared Documents directory, `sf-symbol:name`, `symbol:name`, or a bare
   SF Symbol name.

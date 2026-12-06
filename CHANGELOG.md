@@ -94,6 +94,10 @@ unverified.
 
 - `ListWidget`, `WidgetStack`, `WidgetText`, `WidgetImage`, `WidgetSpacer`,
   `WidgetDate`, `Color`, `Font` and `Size`.
+- `widget.timeline = [{ date, widget }]` for precomputed future states. The
+  extension appends up to 24 entries to the WidgetKit timeline, so a
+  time-sensitive widget can change at an exact date without waiting for a
+  provider refresh.
 - Stack layout, spacing, alignment, padding, backgrounds, corner radius,
   borders, opacity, links, text styling and image sizing.
 - Small, medium and large previews in the Widgets tab.

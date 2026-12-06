@@ -707,6 +707,13 @@ Defaults: background `#171A21`, padding `12`, vertical layout. Set
 refresh. Requests sooner than 60 seconds are clamped to 60 seconds, and the
 host never schedules later than the configured refresh interval.
 
+Set `widget.timeline = [{ date, widget }]` to precompute future states. The
+extension keeps up to 24 future entries and renders each tree at its date
+without running the script again. This is the reliable way to change a widget
+exactly at a known time, such as the start of a lesson, even when WidgetKit
+delays a provider refresh. The current `root` is still the first entry, and the
+in-app preview ignores the timeline.
+
 ### Widget size
 
 The same widget tree renders in every family. The preview and the extension use
@@ -726,6 +733,27 @@ Script.setWidget(widget);
 WidgetKit treats this as the earliest time it may rebuild the timeline. The
 host clamps requests sooner than 60 seconds to 60 seconds and never schedules
 later than the configured refresh interval. iOS may delay the actual refresh.
+
+#### Precomputed timelines
+
+A request is not a guarantee. When a widget must change at a known moment, give
+WidgetKit the states in advance:
+
+```js
+const widget = new ListWidget();
+const later = new ListWidget(); // build this for the state after 10 minutes
+widget.timeline = [
+  { date: new Date(Date.now() + 10 * 60 * 1000), widget: later },
+];
+Script.setWidget(widget);
+```
+
+The extension drops past entries, sorts them by date, ignores duplicates and
+keeps at most **24** future entries. WidgetKit renders each tree at its date
+without waking the extension, so the visible state changes on time even if the
+provider is throttled. When the entries run out, the extension asks for a new
+timeline. `widget.refreshAfterDate` still controls the single-entry fallback
+and is the right choice when the next change is unknown.
 
 To request an immediate rebuild, call:
 

@@ -215,6 +215,28 @@ final class ScriptRuntimeTests: XCTestCase {
         XCTAssertEqual(logs.messages, ["ok"])
     }
 
+    func testWidgetTimelineIsSerializedInDateOrder() async throws {
+        let (result, _) = await run("""
+        const root = new ListWidget();
+        root.addText("now");
+        const later = new ListWidget();
+        later.addText("later");
+        root.timeline = [
+          { date: new Date(Date.now() + 120000), widget: later },
+          { date: new Date(Date.now() + 60000), widget: later },
+          { date: null, widget: later },
+          { date: new Date(Date.now() + 180000) }
+        ];
+        Script.setWidget(root);
+        """)
+        XCTAssertEqual(result.outcome, .success)
+        let spec = try XCTUnwrap(result.widgetSpec)
+        let timeline = try XCTUnwrap(spec.timeline)
+        XCTAssertEqual(timeline.count, 2)
+        XCTAssertLessThan(timeline[0].date, timeline[1].date)
+        XCTAssertEqual(timeline[0].root.children?.first?.text, "later")
+    }
+
     func testFileManagerMatchesScriptableStorageAPI() async {
         let (result, logs) = await run("""
         const fm = FileManager.iCloud();

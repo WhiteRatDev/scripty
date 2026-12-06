@@ -96,17 +96,25 @@ iOS 16.
 
 ### 9. Widget refresh is a request
 
-The configured refresh interval is passed to `Timeline(entries:policy:.after)`.
-WidgetKit may delay or skip refreshes based on battery, usage, Low Power Mode
-and system policy. `refreshAfterDate` requests sooner than 60 seconds are
-clamped to 60 seconds, and the app never requests later than the configured
-interval.
+A single-entry timeline uses `Timeline(entries:policy:.after)` with the
+configured refresh interval. WidgetKit may delay or skip refreshes based on
+battery, usage, Low Power Mode and system policy. `refreshAfterDate` requests
+sooner than 60 seconds are clamped to 60 seconds, and the app never requests
+later than the configured interval.
 
 `Widget.reloadAllTimelines()` / `Widget.reloadTimelines(kind)` ask WidgetKit for
 an earlier rebuild, but the system still applies its own throttling, so neither
 call guarantees an immediate home-screen update. Calls from inside the widget
 extension are ignored to avoid a reload loop. Running a widget script in the app
 or a shortcut reloads timelines automatically after `Script.setWidget()`.
+
+The exception is a precomputed timeline. `widget.timeline = [{ date, widget }]`
+lets the script hand WidgetKit up to 24 future states, and the system renders
+each one at its date without waking the extension. A lesson boundary therefore
+appears on time even when a provider refresh is delayed. The trade-off is that
+a schedule change made after the timeline was built is not visible until the
+last precomputed entry runs out; editing the script or reloading timelines
+rebuilds it.
 
 ### 10. Widget scripts cannot prompt or pick
 

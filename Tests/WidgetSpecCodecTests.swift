@@ -48,6 +48,50 @@ final class WidgetSpecCodecTests: XCTestCase {
         XCTAssertNil(spec.root)
     }
 
+    func testRoundTripPreservesTimeline() throws {
+        var now = WidgetNode(kind: .text)
+        now.text = "now"
+        var later = WidgetNode(kind: .text)
+        later.text = "later"
+
+        let spec = WidgetSpec(
+            scriptName: "Timeline",
+            root: now,
+            timeline: [
+                WidgetTimelineEntry(date: Date(timeIntervalSince1970: 1_700_000_300), root: later),
+                WidgetTimelineEntry(date: Date(timeIntervalSince1970: 1_700_000_200), root: now),
+            ]
+        )
+
+        let decoded = try WidgetSpecCodec.decode(WidgetSpecCodec.encode(spec))
+        XCTAssertEqual(decoded, spec)
+        XCTAssertEqual(decoded.timeline?.count, 2)
+    }
+
+    func testTimelineExpansionDropsPastSortsAndCaps() {
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        let node = WidgetNode(kind: .text)
+        let past = WidgetTimelineEntry(date: now.addingTimeInterval(-60), root: node)
+        let first = WidgetTimelineEntry(date: now.addingTimeInterval(60), root: node)
+        let second = WidgetTimelineEntry(date: now.addingTimeInterval(120), root: node)
+        let duplicate = WidgetTimelineEntry(date: now.addingTimeInterval(60), root: node)
+        let spec = WidgetSpec(
+            scriptName: "Timeline",
+            timeline: [second, past, first, duplicate]
+        )
+
+        let expanded = WidgetTimelineExpansion.futureEntries(from: spec, now: now, limit: 2)
+        XCTAssertEqual(expanded.map(\.date), [first.date, second.date])
+        XCTAssertTrue(WidgetTimelineExpansion.futureEntries(from: spec, now: now, limit: 0).isEmpty)
+    }
+
+    func testSpecWithoutTimelineExpandsToNothing() {
+        let spec = WidgetSpec(scriptName: "Plain", root: WidgetNode(kind: .text))
+        XCTAssertTrue(
+            WidgetTimelineExpansion.futureEntries(from: spec, now: Date()).isEmpty
+        )
+    }
+
     func testWidgetSizeTitlesAndPreviewSizes() {
         XCTAssertEqual(WidgetSize.small.title, "Small")
         XCTAssertEqual(WidgetSize.medium.title, "Medium")

@@ -102,6 +102,40 @@ enum WidgetEntryFactory {
             intervalMinutes: settings.widgetRefreshMinutes
         )
     }
+
+    /// The current entry plus every future state the script precomputed.
+    /// WidgetKit renders those entries at their dates without waking the
+    /// extension, which is how a schedule can change lessons on time.
+    static func entries(script: Script?, family: WidgetFamily) async -> [ScriptWidgetEntry] {
+        let first = await entry(script: script, family: family)
+        let future = WidgetTimelineExpansion.futureEntries(from: first.spec, now: first.date)
+        guard !future.isEmpty else { return [first] }
+
+        var result = [first]
+        result.append(contentsOf: future.map { item in
+            ScriptWidgetEntry(
+                date: item.date,
+                spec: WidgetSpec(
+                    scriptID: first.spec.scriptID,
+                    scriptName: first.spec.scriptName,
+                    root: item.root,
+                    updatedAt: first.spec.updatedAt
+                ),
+                family: family,
+                refreshDate: item.date
+            )
+        })
+        return result
+    }
+
+    static func reloadPolicy(for entries: [ScriptWidgetEntry]) -> TimelineReloadPolicy {
+        // With precomputed entries there is nothing to ask for until the last
+        // one is rendered. A single-entry timeline keeps the requested date.
+        guard entries.count > 1 else {
+            return .after(entries.first?.refreshDate ?? Date().addingTimeInterval(900))
+        }
+        return .atEnd
+    }
 }
 
 struct StaticWidgetTimelineProvider: TimelineProvider {
@@ -127,8 +161,13 @@ struct StaticWidgetTimelineProvider: TimelineProvider {
         completion: @escaping (Timeline<ScriptWidgetEntry>) -> Void
     ) {
         Task {
-            let entry = await WidgetEntryFactory.entry(script: nil, family: context.family)
-            completion(Timeline(entries: [entry], policy: .after(entry.refreshDate)))
+            let entries = await WidgetEntryFactory.entries(script: nil, family: context.family)
+            completion(
+                Timeline(
+                    entries: entries,
+                    policy: WidgetEntryFactory.reloadPolicy(for: entries)
+                )
+            )
         }
     }
 }
@@ -158,12 +197,15 @@ struct ConfigurableWidgetTimelineProvider: AppIntentTimelineProvider {
         for configuration: ScriptSelectionIntent,
         in context: Context
     ) async -> Timeline<ScriptWidgetEntry> {
-        let entry = await WidgetEntryFactory.entry(
+        let entries = await WidgetEntryFactory.entries(
             script: configuration.script.flatMap {
                 WidgetScriptResolver.script(withID: $0.id)
             },
             family: context.family
         )
-        return Timeline(entries: [entry], policy: .after(entry.refreshDate))
+        return Timeline(
+            entries: entries,
+            policy: WidgetEntryFactory.reloadPolicy(for: entries)
+        )
     }
 }

@@ -95,6 +95,10 @@ public struct WidgetSpec: Codable, Equatable, Sendable {
     public var scriptName: String
     public var root: WidgetNode?
     public var refreshAfter: Date?
+    /// Precomputed future states. WidgetKit renders each root at its date
+    /// without running the script again, so lesson boundaries can appear on
+    /// time even when the system delays provider refreshes.
+    public var timeline: [WidgetTimelineEntry]?
     public var error: String?
     public var updatedAt: Date
 
@@ -103,6 +107,7 @@ public struct WidgetSpec: Codable, Equatable, Sendable {
         scriptName: String,
         root: WidgetNode? = nil,
         refreshAfter: Date? = nil,
+        timeline: [WidgetTimelineEntry]? = nil,
         error: String? = nil,
         updatedAt: Date = Date()
     ) {
@@ -110,12 +115,45 @@ public struct WidgetSpec: Codable, Equatable, Sendable {
         self.scriptName = scriptName
         self.root = root
         self.refreshAfter = refreshAfter
+        self.timeline = timeline
         self.error = error
         self.updatedAt = updatedAt
     }
 
     public static func failure(scriptName: String, message: String) -> WidgetSpec {
         WidgetSpec(scriptName: scriptName, error: message)
+    }
+}
+
+/// One precomputed future state of a widget.
+public struct WidgetTimelineEntry: Codable, Equatable, Sendable {
+    public var date: Date
+    public var root: WidgetNode
+
+    public init(date: Date, root: WidgetNode) {
+        self.date = date
+        self.root = root
+    }
+}
+
+public enum WidgetTimelineExpansion {
+    /// Future entries only, sorted, de-duplicated by date and capped so a
+    /// runaway script cannot build an unbounded timeline.
+    public static func futureEntries(
+        from spec: WidgetSpec,
+        now: Date,
+        limit: Int = 24
+    ) -> [WidgetTimelineEntry] {
+        guard let timeline = spec.timeline, limit > 0 else { return [] }
+        var seen = Set<Date>()
+        var result: [WidgetTimelineEntry] = []
+        for entry in timeline.sorted(by: { $0.date < $1.date }) {
+            guard entry.date > now else { continue }
+            guard seen.insert(entry.date).inserted else { continue }
+            result.append(entry)
+            if result.count >= limit { break }
+        }
+        return result
     }
 }
 
