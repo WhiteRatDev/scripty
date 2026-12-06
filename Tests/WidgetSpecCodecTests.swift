@@ -60,7 +60,8 @@ final class WidgetSpecCodecTests: XCTestCase {
             timeline: [
                 WidgetTimelineEntry(date: Date(timeIntervalSince1970: 1_700_000_300), root: later),
                 WidgetTimelineEntry(date: Date(timeIntervalSince1970: 1_700_000_200), root: now),
-            ]
+            ],
+            updatedAt: Date(timeIntervalSince1970: 1_700_000_000.123)
         )
 
         let decoded = try WidgetSpecCodec.decode(WidgetSpecCodec.encode(spec))
